@@ -1,0 +1,32 @@
+import Form from "next/form";
+
+export default function SearchForm({
+  initialQuery = "",
+}: {
+  initialQuery?: string;
+}) {
+  return (
+    <Form
+      action="/search"
+      className="flex w-full max-w-md items-center border border-sand bg-cream"
+    >
+      <label htmlFor="site-search" className="sr-only">
+        Search the shop
+      </label>
+      <input
+        id="site-search"
+        name="q"
+        type="search"
+        defaultValue={initialQuery}
+        placeholder="Search mugs, linen, bowls…"
+        className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm placeholder:text-ink-soft/60 focus:outline-none"
+      />
+      <button
+        type="submit"
+        className="shrink-0 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay"
+      >
+        Search
+      </button>
+    </Form>
+  );
+}
