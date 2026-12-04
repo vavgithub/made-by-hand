@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     remotePatterns: [
       {
@@ -8,6 +9,12 @@ const nextConfig: NextConfig = {
         hostname: "cdn.shopify.com",
       },
     ],
+  },
+  async redirects() {
+    return [
+      { source: "/about", destination: "/our-story", permanent: false },
+      { source: "/process", destination: "/craftsmanship", permanent: false },
+    ];
   },
 };
 

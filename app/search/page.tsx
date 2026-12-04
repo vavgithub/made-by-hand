@@ -6,7 +6,7 @@ import { searchProducts } from "@/lib/shopify";
 
 export const metadata = {
   title: "Search",
-  description: "Search everything currently made in the studio.",
+  description: "Search cushion covers, gift bags and whatever else is in the shop.",
 };
 
 export default async function SearchPage(props: PageProps<"/search">) {
@@ -17,22 +17,19 @@ export default async function SearchPage(props: PageProps<"/search">) {
   return (
     <main>
       <PageHeader
-        eyebrow="Looking for something?"
-        title="Search the studio"
-        description="Search by name, material or the kind of thing you need — mug, bowl, apron, board."
+        eyebrow="Looking for a piece?"
+        title="Search"
+        description="Search by name. Cloth and colour can be tried once they are written on the products."
       >
         <SearchForm initialQuery={query} />
       </PageHeader>
 
       <div className="mx-auto max-w-6xl px-6 py-14">
         {!query ? (
-          <div className="text-[0.95rem] leading-relaxed text-ink-soft">
-            <p>Type something above to begin, or</p>
-            <Link
-              href="/shop"
-              className="mt-3 inline-block border-b border-ink/30 pb-1 text-ink transition-colors hover:border-clay hover:text-clay"
-            >
-              browse everything in the shop
+          <div className="text-center text-lg leading-relaxed">
+            <p>Type a word above, or</p>
+            <Link href="/shop" className="mt-3 inline-block italic">
+              browse the shop
             </Link>
           </div>
         ) : (
@@ -48,7 +45,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
             <div className="mt-14">
               <ProductGrid
                 products={products}
-                emptyMessage={`Nothing matched "${query}". Try a broader word like "mug" or "linen".`}
+                emptyMessage={`Nothing matched "${query}". Try cushion, bag, or a shorter word.`}
               />
             </div>
           </>

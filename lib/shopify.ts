@@ -3,6 +3,10 @@ const storefrontAccessToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 
 const API_VERSION = "2026-04";
 
+export function isShopifyConfigured(): boolean {
+  return Boolean(domain && storefrontAccessToken);
+}
+
 type ShopifyFetchOptions = {
   query: string;
   variables?: Record<string, unknown>;
@@ -76,6 +80,8 @@ export type ProductListItem = {
   title: string;
   featuredImage: ProductImage | null;
   priceRange: { minVariantPrice: Money };
+  productType: string;
+  tags: string[];
 };
 
 export type Product = ProductListItem & {
@@ -146,6 +152,8 @@ const PRODUCT_LIST_FRAGMENT = `
         currencyCode
       }
     }
+    productType
+    tags
   }
 `;
 
@@ -215,6 +223,8 @@ export async function getProducts({
   sortKey?: ProductSortKey;
   reverse?: boolean;
 } = {}): Promise<ProductListItem[]> {
+  if (!isShopifyConfigured()) return [];
+
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
@@ -236,6 +246,8 @@ export async function searchProducts(
   query: string,
   first = 24,
 ): Promise<ProductListItem[]> {
+  if (!isShopifyConfigured()) return [];
+
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
@@ -254,6 +266,8 @@ export async function searchProducts(
 }
 
 export async function getCollections(first = 20): Promise<Collection[]> {
+  if (!isShopifyConfigured()) return [];
+
   const data = await shopifyFetch<{ collections: { nodes: Collection[] } }>({
     query: `
       query GetCollections($first: Int!) {
@@ -283,6 +297,8 @@ export async function getCollectionByHandle(
   handle: string,
   first = 24,
 ): Promise<CollectionWithProducts | null> {
+  if (!isShopifyConfigured()) return null;
+
   const data = await shopifyFetch<{
     collection:
       | (Collection & { products: { nodes: ProductListItem[] } })
@@ -322,6 +338,8 @@ export async function getCollectionByHandle(
 }
 
 export async function getProductByHandle(handle: string): Promise<Product | null> {
+  if (!isShopifyConfigured()) return null;
+
   const data = await shopifyFetch<{
     product:
       | (Omit<Product, "images" | "variants"> & {
@@ -377,6 +395,8 @@ export async function getProductByHandle(handle: string): Promise<Product | null
 }
 
 export async function getCart(cartId: string): Promise<Cart | null> {
+  if (!isShopifyConfigured()) return null;
+
   const data = await shopifyFetch<{ cart: RawCart | null }>({
     query: `
       ${CART_FRAGMENT}

@@ -1,71 +1,73 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #faf6f0;
-  --color-linen: #f4ece1;
-  --color-sand: #e6d9c6;
-  --color-clay: #b0603a;
-  --color-clay-deep: #8a4726;
-  --color-sage: #7f9070;
-  --color-sage-soft: #ccd5c1;
-  --color-ink: #2c2825;
-  --color-ink-soft: #6b6055;
+  --color-ivory: #f7f4ef;
+  --color-cream: #f7f4ef;
+  --color-beige: #f3ede4;
+  --color-linen: #f3ede4;
+  --color-sand: #e7ddd2;
+  --color-rose: #e8d4d0;
+  --color-sage: #d7ddd2;
+  --color-mist: #d5dde4;
+  --color-burgundy: #461123;
+  --color-burgundy-deep: #2e0b16;
+  --color-clay: #461123;
+  --color-clay-deep: #2e0b16;
+  --color-ink: #461123;
+  --color-ink-soft: #6d4450;
 }
 
 @theme inline {
-  --font-display: var(--font-fraunces);
-  --font-sans: var(--font-karla);
-  --font-script: var(--font-caveat);
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-cormorant), "Times New Roman", serif;
 }
 
 @layer base {
   body {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
-    font-family: var(--font-sans), system-ui, sans-serif;
+    background-color: var(--color-ivory);
+    color: var(--color-burgundy);
+    font-family: var(--font-cormorant), "Times New Roman", serif;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), Georgia, serif;
+    font-family: inherit;
     font-weight: 400;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
   }
 
   ::selection {
-    background-color: var(--color-sand);
-    color: var(--color-ink);
+    background-color: #e8d4d0;
+    color: var(--color-burgundy);
   }
 }
 
 @utility script-accent {
-  font-family: var(--font-script), cursive;
-  font-size: 1.375rem;
-  line-height: 1.2;
-  color: var(--color-clay);
-}
-
-@utility paper-grain {
-  background-image:
-    radial-gradient(
-      circle at 1px 1px,
-      rgba(44, 40, 37, 0.045) 1px,
-      transparent 0
-    );
-  background-size: 4px 4px;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: inherit;
 }
 
 @utility rule-soft {
-  border-color: color-mix(in oklab, var(--color-sand) 70%, transparent);
+  border-color: color-mix(in oklab, var(--color-burgundy) 16%, transparent);
 }
 
-/* Shopify returns product descriptions as HTML, so it needs element-level styling. */
 .prose-craft {
-  font-size: 0.95rem;
-  line-height: 1.75;
-  color: var(--color-ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--color-burgundy);
+  text-transform: none;
 }
 
 .prose-craft > * + * {
@@ -73,13 +75,11 @@
 }
 
 .prose-craft strong {
-  color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .prose-craft a {
-  color: var(--color-clay);
-  text-decoration: underline;
+  font-style: italic;
   text-underline-offset: 3px;
 }
 

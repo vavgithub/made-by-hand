@@ -16,15 +16,11 @@ export default async function CartPage() {
       <main className="mx-auto max-w-3xl px-6 py-24 text-center">
         <p className="script-accent">Nothing here yet</p>
         <h1 className="mt-3 text-4xl">Your cart is empty</h1>
-        <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
-          Every piece in the shop is made in small batches, so if something
-          catches your eye it&rsquo;s worth taking home.
+        <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">
+          Cushion covers and gift bags will wait here once you choose them.
         </p>
-        <Link
-          href="/shop"
-          className="mt-10 inline-block bg-ink px-8 py-3.5 text-sm tracking-wide text-cream transition-colors hover:bg-clay"
-        >
-          Browse the collection
+        <Link href="/shop" className="mt-10 inline-block italic text-lg">
+          Shop the collection
         </Link>
       </main>
     );
@@ -33,8 +29,8 @@ export default async function CartPage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-16">
       <div className="border-b rule-soft pb-8">
-        <p className="script-accent">Almost yours</p>
-        <h1 className="mt-2 text-4xl">Your cart</h1>
+        <p className="script-accent text-center">Almost yours</p>
+        <h1 className="mt-2 text-center text-4xl">Your cart</h1>
       </div>
 
       <div className="grid gap-16 pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
@@ -99,9 +95,9 @@ export default async function CartPage() {
             </span>
           </div>
 
-          <p className="mt-6 text-sm leading-relaxed text-ink-soft">
-            Shipping and taxes are calculated at checkout. Orders are packed in
-            recycled paper and posted within a week.
+          <p className="mt-6 text-base leading-relaxed">
+            Shipping and taxes are shown by checkout. Delivery timing is still
+            being confirmed and is not promised here.
           </p>
 
           <a

@@ -14,8 +14,8 @@ export default function ProductCard({
   sizes = "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw",
 }: ProductCardProps) {
   return (
-    <Link href={`/products/${product.handle}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-linen">
+    <Link href={`/products/${product.handle}`} className="group block text-center">
+      <div className="relative aspect-[3/4] overflow-hidden bg-beige">
         {product.featuredImage ? (
           <Image
             src={product.featuredImage.url}
@@ -23,26 +23,18 @@ export default function ProductCard({
             fill
             sizes={sizes}
             loading={eager ? "eager" : "lazy"}
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="grid h-full place-items-center text-sm text-ink-soft">
+          <div className="grid h-full place-items-center px-6 italic">
             Photograph coming soon
           </div>
         )}
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-lg leading-snug transition-colors group-hover:text-clay">
-          {product.title}
-        </h3>
-        <p className="shrink-0 text-sm tabular-nums text-ink-soft">
-          {formatMoney(product.priceRange.minVariantPrice)}
-        </p>
-      </div>
-      <p className="mt-1 text-xs uppercase tracking-[0.18em] text-ink-soft/70">
-        Made by hand
-      </p>
+      <h3 className="mt-5 text-base">{product.title}</h3>
+      <p className="mt-2 italic">Made by hand</p>
+      <p className="mt-2">{formatMoney(product.priceRange.minVariantPrice)}</p>
     </Link>
   );
 }

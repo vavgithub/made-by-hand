@@ -18,7 +18,7 @@ export default function SearchForm({
         name="q"
         type="search"
         defaultValue={initialQuery}
-        placeholder="Search mugs, linen, bowls…"
+        placeholder="Search cushions, bags, cloth…"
         className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm placeholder:text-ink-soft/60 focus:outline-none"
       />
       <button
