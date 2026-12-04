@@ -7,16 +7,20 @@ import { getProductByHandle, getProducts } from "@/lib/shopify";
 
 const craftNotes = [
   {
-    title: "Materials",
-    body: "Natural, locally sourced and finished with food-safe glaze or plant-based oil.",
+    title: "Material",
+    body: "Named on this piece once the cloth is confirmed. It is not guessed here.",
+  },
+  {
+    title: "Dimensions",
+    body: "Published with the piece. Sizes are not estimated in advance.",
   },
   {
     title: "Care",
-    body: "Wash by hand in warm water. Avoid the dishwasher and sudden temperature changes.",
+    body: "Wash and keeping instructions travel with the piece, because embroidery and weave differ.",
   },
   {
-    title: "Making time",
-    body: "Made to order in the studio. Allow 5–7 days before we pack and ship it.",
+    title: "Shipping and returns",
+    body: "Both will be confirmed before the shop opens. See the notes in the footer.",
   },
 ];
 
@@ -88,7 +92,7 @@ export default async function ProductPage(
         </div>
 
         <div className="lg:sticky lg:top-28 lg:h-fit">
-          <p className="script-accent">One of a kind</p>
+          <p className="script-accent">From the collection</p>
           <h1 className="mt-3 text-4xl leading-tight">{product.title}</h1>
 
           <div className="mt-8 border-t rule-soft pt-8">
@@ -115,11 +119,11 @@ export default async function ProductPage(
             ))}
           </dl>
 
-          <div className="mt-10 bg-linen px-7 py-6">
-            <p className="script-accent">A note from the studio</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Small variations in colour, texture and size are part of the
-              process — they&rsquo;re the proof a person made this, not a machine.
+          <div className="mt-10 bg-beige px-7 py-6 text-center">
+            <p className="script-accent">Included</p>
+            <p className="mt-2 text-base leading-relaxed">
+              The piece as it is described above. Packaging details are still
+              being composed and are not listed as a finished set.
             </p>
           </div>
         </div>
@@ -130,8 +134,8 @@ export default async function ProductPage(
           <div className="mx-auto max-w-6xl px-6 py-20">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <p className="script-accent">You might also like</p>
-                <h2 className="mt-2 text-3xl">From the same bench</h2>
+                <p className="script-accent">Alongside it.</p>
+                <h2 className="mt-2 text-3xl">Other pieces</h2>
               </div>
               <Link
                 href="/shop"

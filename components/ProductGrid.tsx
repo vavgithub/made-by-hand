@@ -8,14 +8,14 @@ type ProductGridProps = {
 
 export default function ProductGrid({
   products,
-  emptyMessage = "Nothing here just yet — check back once the next batch has cured.",
+  emptyMessage = "Nothing here yet. Pieces will appear as they are ready.",
 }: ProductGridProps) {
   if (products.length === 0) {
     return <p className="text-[0.95rem] text-ink-soft">{emptyMessage}</p>;
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-x-16 gap-y-20 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((product, index) => (
         <li key={product.id}>
           <ProductCard product={product} eager={index === 0} />

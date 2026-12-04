@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ProductGrid from "@/components/ProductGrid";
 import SortSelect from "@/components/SortSelect";
@@ -7,8 +8,13 @@ import { parseSort, sortToQuery } from "@/lib/sort";
 export const metadata = {
   title: "Shop",
   description:
-    "Every piece currently available from the studio, made in small batches by hand.",
+    "Cushion covers and fabric gift bags from Made by Hand. Further home textiles will follow.",
 };
+
+const edits = [
+  { href: "/shop/cushion-covers", label: "Cushion covers" },
+  { href: "/shop/gift-bags", label: "Gift bags" },
+];
 
 export default async function ShopPage(props: PageProps<"/shop">) {
   const { sort } = await props.searchParams;
@@ -21,21 +27,38 @@ export default async function ShopPage(props: PageProps<"/shop">) {
   return (
     <main>
       <PageHeader
-        eyebrow="Everything we make"
-        title="The shop"
-        description="Small quantities of each piece. When something sells out it comes back once the next batch has been thrown, dried and fired."
+        eyebrow="The first collection."
+        title="Shop"
+        description="Cushion covers and fabric gift bags. Bedding and table linens are not in the shop yet."
       />
 
-      <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className="flex flex-wrap items-center justify-between gap-5 border-b rule-soft pb-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-ink-soft">
-            {products.length} {products.length === 1 ? "piece" : "pieces"}
+      <nav className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-10 gap-y-3 px-6 pt-4 italic">
+        {edits.map((edit) => (
+          <Link
+            key={edit.href}
+            href={edit.href}
+            className="transition-opacity hover:opacity-60"
+          >
+            {edit.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="mx-auto max-w-6xl px-6 py-16">
+        <div className="flex flex-wrap items-center justify-between gap-5 border-b border-burgundy/15 pb-6">
+          <p className="text-sm tracking-[0.16em] uppercase">
+            {products.length === 0
+              ? "No pieces yet"
+              : `${products.length} ${products.length === 1 ? "piece" : "pieces"}`}
           </p>
           <SortSelect value={activeSort} />
         </div>
 
-        <div className="mt-14">
-          <ProductGrid products={products} />
+        <div className="mt-16">
+          <ProductGrid
+            products={products}
+            emptyMessage="The shop is being prepared. Pieces will appear here as they are ready to sell."
+          />
         </div>
       </div>
     </main>

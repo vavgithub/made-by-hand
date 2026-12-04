@@ -119,7 +119,7 @@ export default function ProductPurchase({
       </div>
 
       {added && !isPending && (
-        <p className="text-sm text-sage">
+        <p className="text-base italic">
           Added to your cart — it&rsquo;s waiting for you.
         </p>
       )}

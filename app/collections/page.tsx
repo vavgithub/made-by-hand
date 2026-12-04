@@ -6,7 +6,7 @@ import { getCollections } from "@/lib/shopify";
 export const metadata = {
   title: "Collections",
   description:
-    "Browse the studio by material and craft — ceramics, textiles and wood.",
+    "Groups of pieces from the Made by Hand shop, when the store has published them.",
 };
 
 export default async function CollectionsPage() {
@@ -15,16 +15,16 @@ export default async function CollectionsPage() {
   return (
     <main>
       <PageHeader
-        eyebrow="Grouped by hand"
+        eyebrow="Grouped together."
         title="Collections"
-        description="Each collection gathers pieces that share a material or a technique, so you can find things that sit well together on a shelf."
+        description="These are the groups published in the shop. Cushion covers and gift bags also have their own pages."
       />
 
       <div className="mx-auto max-w-6xl px-6 py-16">
         {collections.length === 0 ? (
           <p className="text-[0.95rem] text-ink-soft">
-            No collections yet. Create one in your Shopify admin under Products
-            &rarr; Collections and it will show up here.
+            No collections have been published yet. Cushion covers and gift bags
+            can still be browsed from the shop.
           </p>
         ) : (
           <ul className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2">

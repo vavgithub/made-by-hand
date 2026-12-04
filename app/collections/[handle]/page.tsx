@@ -16,7 +16,7 @@ export async function generateMetadata(
     title: collection.title,
     description:
       collection.description.slice(0, 155) ||
-      `Handmade pieces from the ${collection.title} collection.`,
+      `${collection.title} from Made by Hand.`,
   };
 }
 
