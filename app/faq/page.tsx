@@ -44,7 +44,7 @@ export default function FaqPage() {
         {questions.map((item) => (
           <details
             key={item.q}
-            className="group border-b border-burgundy/15 py-5 text-left"
+            className="group border-b border-navy/15 py-5 text-left"
           >
             <summary className="cursor-pointer list-none text-lg marker:content-none">
               <span className="flex items-baseline justify-between gap-6">

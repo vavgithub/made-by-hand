@@ -27,7 +27,7 @@ export default function SortSelect({ value }: { value: SortValue }) {
       </select>
       <button
         type="submit"
-        className="text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay"
+        className="text-xs uppercase tracking-[0.16em] text-navy"
       >
         Apply
       </button>

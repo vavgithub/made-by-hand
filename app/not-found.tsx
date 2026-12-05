@@ -20,7 +20,7 @@ export default function NotFound() {
       <ul className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 text-lg italic">
         {suggestions.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="transition-opacity hover:opacity-60">
+            <Link href={item.href} className="text-burgundy">
               {item.label}
             </Link>
           </li>

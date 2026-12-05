@@ -64,7 +64,7 @@ export default function ProductPurchase({
                   className={`border px-4 py-2 text-sm transition-colors ${
                     isSelected
                       ? "border-ink bg-ink text-cream"
-                      : "border-sand text-ink hover:border-clay hover:text-clay"
+                      : "border-sand text-ink hover:border-navy"
                   } disabled:cursor-not-allowed disabled:border-sand/60 disabled:text-ink-soft/40 disabled:line-through`}
                 >
                   {variant.title}
@@ -85,7 +85,7 @@ export default function ProductPurchase({
               type="button"
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               disabled={quantity <= 1}
-              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:text-clay disabled:opacity-30"
+              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:opacity-70 disabled:opacity-30"
               aria-label="Decrease quantity"
             >
               &minus;
@@ -96,7 +96,7 @@ export default function ProductPurchase({
             <button
               type="button"
               onClick={() => setQuantity((value) => value + 1)}
-              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:text-clay"
+              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:opacity-70"
               aria-label="Increase quantity"
             >
               +
@@ -108,7 +108,7 @@ export default function ProductPurchase({
           type="button"
           onClick={handleAddToCart}
           disabled={isPending || !selected?.availableForSale}
-          className="flex-1 bg-ink px-8 py-3.5 text-sm tracking-wide text-cream transition-colors hover:bg-clay disabled:cursor-not-allowed disabled:bg-sand disabled:text-ink-soft"
+          className="flex-1 bg-ink px-8 py-3.5 text-sm tracking-wide text-cream transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:bg-sand disabled:text-ink-soft"
         >
           {!selected?.availableForSale
             ? "Sold out"
@@ -124,7 +124,7 @@ export default function ProductPurchase({
         </p>
       )}
 
-      {error && <p className="text-sm text-clay-deep">{error}</p>}
+      {error && <p className="text-sm text-navy">{error}</p>}
     </div>
   );
 }

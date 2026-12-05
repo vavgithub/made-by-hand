@@ -62,7 +62,7 @@ export default async function CartPage() {
                 <div>
                   <Link
                     href={`/products/${line.merchandise.product.handle}`}
-                    className="text-lg leading-snug transition-colors hover:text-clay"
+                    className="text-lg leading-snug text-burgundy"
                   >
                     {line.merchandise.product.title}
                   </Link>
@@ -102,14 +102,14 @@ export default async function CartPage() {
 
           <a
             href={cart.checkoutUrl}
-            className="mt-8 block bg-ink px-8 py-3.5 text-center text-sm tracking-wide text-cream transition-colors hover:bg-clay"
+            className="mt-8 block bg-navy px-8 py-3.5 text-center text-sm tracking-wide text-ivory"
           >
             Continue to checkout
           </a>
 
           <Link
             href="/shop"
-            className="mt-5 block text-center text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay"
+            className="mt-5 block text-center text-xs uppercase tracking-[0.16em] text-burgundy"
           >
             Keep shopping
           </Link>

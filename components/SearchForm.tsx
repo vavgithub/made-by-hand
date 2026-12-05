@@ -23,7 +23,7 @@ export default function SearchForm({
       />
       <button
         type="submit"
-        className="shrink-0 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay"
+        className="shrink-0 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-navy"
       >
         Search
       </button>

@@ -57,7 +57,7 @@ export default async function ProductPage(
     <main>
       <div className="mx-auto max-w-6xl px-6 pt-8">
         <nav className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-ink-soft">
-          <Link href="/shop" className="transition-colors hover:text-clay">
+          <Link href="/shop" className="text-burgundy">
             Shop
           </Link>
           <span aria-hidden="true">/</span>
@@ -139,7 +139,7 @@ export default async function ProductPage(
               </div>
               <Link
                 href="/shop"
-                className="border-b border-ink/30 pb-1 text-sm transition-colors hover:border-clay hover:text-clay"
+                className="text-burgundy"
               >
                 View everything
               </Link>

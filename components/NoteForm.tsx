@@ -28,7 +28,7 @@ export default function NoteForm() {
         <input
           name="name"
           required
-          className="border-b border-burgundy/25 bg-transparent py-2 outline-none"
+          className="border-b border-navy/25 bg-transparent py-2 outline-none"
         />
       </label>
       <label className="flex flex-col gap-2">
@@ -38,7 +38,7 @@ export default function NoteForm() {
           type="email"
           required
           autoComplete="email"
-          className="border-b border-burgundy/25 bg-transparent py-2 outline-none"
+          className="border-b border-navy/25 bg-transparent py-2 outline-none"
         />
       </label>
       <label className="flex flex-col gap-2">
@@ -47,7 +47,7 @@ export default function NoteForm() {
           name="note"
           required
           rows={4}
-          className="border-b border-burgundy/25 bg-transparent py-2 outline-none"
+          className="border-b border-navy/25 bg-transparent py-2 outline-none"
         />
       </label>
       <button type="submit" className="self-center italic text-lg">

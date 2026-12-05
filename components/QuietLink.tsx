@@ -16,7 +16,7 @@ export default function QuietLink({
   return (
     <Link
       href={href}
-      className={`italic transition-opacity hover:opacity-60 ${light ? "text-ivory" : "text-burgundy"} ${className}`}
+      className={`italic ${light ? "text-ivory" : "text-burgundy"} ${className}`}
     >
       {children}
     </Link>

@@ -49,7 +49,7 @@ function Column({
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-burgundy text-ivory">
+    <footer className="on-burgundy bg-burgundy text-ivory">
       <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
           <h2 className="text-sm tracking-[0.14em]">The house</h2>
