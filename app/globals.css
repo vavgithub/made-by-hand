@@ -9,12 +9,12 @@
   --color-rose: #e8d4d0;
   --color-sage: #d7ddd2;
   --color-mist: #d5dde4;
-  --color-burgundy: #461123;
-  --color-burgundy-deep: #2e0b16;
-  --color-clay: #461123;
-  --color-clay-deep: #2e0b16;
-  --color-ink: #461123;
-  --color-ink-soft: #6d4450;
+  --color-burgundy: #971b2f;
+  --color-burgundy-deep: #61101c;
+  --color-clay: #971b2f;
+  --color-clay-deep: #61101c;
+  --color-ink: #971b2f;
+  --color-ink-soft: #7a3140;
 }
 
 @theme inline {
