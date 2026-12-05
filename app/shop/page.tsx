@@ -45,7 +45,7 @@ export default async function ShopPage(props: PageProps<"/shop">) {
       </nav>
 
       <div className="mx-auto max-w-6xl px-6 py-16">
-        <div className="flex flex-wrap items-center justify-between gap-5 border-b border-burgundy/15 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-5 border-b border-navy/15 pb-6">
           <p className="text-sm tracking-[0.16em] uppercase">
             {products.length === 0
               ? "No pieces yet"

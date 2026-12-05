@@ -9,12 +9,10 @@
   --color-rose: #e8d4d0;
   --color-sage: #d7ddd2;
   --color-mist: #d5dde4;
-  --color-burgundy: #971b2f;
-  --color-burgundy-deep: #61101c;
-  --color-clay: #971b2f;
-  --color-clay-deep: #61101c;
-  --color-ink: #971b2f;
-  --color-ink-soft: #7a3140;
+  --color-burgundy: #6a2c3e;
+  --color-navy: #0c1f3d;
+  --color-ink: #0c1f3d;
+  --color-ink-soft: #0c1f3d;
 }
 
 @theme inline {
@@ -25,7 +23,7 @@
 @layer base {
   body {
     background-color: var(--color-ivory);
-    color: var(--color-burgundy);
+    color: var(--color-navy);
     font-family: var(--font-cormorant), "Times New Roman", serif;
     font-size: 1.125rem;
     font-weight: 400;
@@ -43,9 +41,19 @@
     text-transform: uppercase;
   }
 
+  a {
+    color: #6a2c3e;
+  }
+
+  header a,
+  footer a,
+  .on-burgundy a {
+    color: inherit;
+  }
+
   ::selection {
     background-color: #e8d4d0;
-    color: var(--color-burgundy);
+    color: var(--color-navy);
   }
 }
 
@@ -60,13 +68,13 @@
 }
 
 @utility rule-soft {
-  border-color: color-mix(in oklab, var(--color-burgundy) 16%, transparent);
+  border-color: color-mix(in oklab, var(--color-navy) 16%, transparent);
 }
 
 .prose-craft {
   font-size: 1.05rem;
   line-height: 1.7;
-  color: var(--color-burgundy);
+  color: var(--color-navy);
   text-transform: none;
 }
 
@@ -79,6 +87,7 @@
 }
 
 .prose-craft a {
+  color: #6a2c3e;
   font-style: italic;
   text-underline-offset: 3px;
 }

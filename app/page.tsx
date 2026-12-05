@@ -51,7 +51,7 @@ export default async function Home() {
 
   return (
     <main>
-      <section className="relative flex min-h-screen flex-col items-center justify-center bg-burgundy px-6 text-center text-ivory">
+      <section className="on-burgundy relative flex min-h-screen flex-col items-center justify-center bg-burgundy px-6 text-center text-ivory">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.14]"
@@ -101,7 +101,7 @@ export default async function Home() {
         <ul className="mx-auto mt-16 grid max-w-4xl gap-x-16 gap-y-14 sm:grid-cols-2">
           {categories.map((category) => (
             <li key={category.href} className="text-center">
-              <Link href={category.href} className="group block">
+              <Link href={category.href} className="group block text-navy">
                 <ColorPlate tone={category.tone} label={category.label} />
                 <h3 className="mt-6 text-lg">{category.title}</h3>
                 <p className="mt-2 italic">{category.italic}</p>
@@ -154,7 +154,7 @@ export default async function Home() {
         </SectionIntro>
       </section>
 
-      <section className="bg-burgundy px-6 py-28 text-center text-ivory">
+      <section className="on-burgundy bg-burgundy px-6 py-28 text-center text-ivory">
         <p className="script-accent">Thoughtfully made. Beautifully lived.</p>
         <p className="mt-8 text-sm tracking-[0.18em] uppercase">Made by Hand</p>
       </section>
@@ -226,7 +226,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="bg-burgundy px-6 py-28 text-center text-ivory">
+      <section className="on-burgundy bg-burgundy px-6 py-28 text-center text-ivory">
         <SectionIntro
           light
           italic="A note, now and then."

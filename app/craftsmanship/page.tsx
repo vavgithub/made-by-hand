@@ -55,7 +55,7 @@ export default function CraftsmanshipPage() {
         </ul>
       </section>
 
-      <section className="bg-burgundy px-6 py-24 text-center text-ivory">
+      <section className="on-burgundy bg-burgundy px-6 py-24 text-center text-ivory">
         <p className="script-accent">Hotel-soft, in time.</p>
         <h2 className="mx-auto mt-4 max-w-3xl text-3xl sm:text-4xl">
           Bedding is an ambition, not a product

@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cormorant.variable} ${cormorant.className} h-full`}
     >
-      <body className="flex min-h-full flex-col bg-ivory text-burgundy">
+      <body className="flex min-h-full flex-col bg-ivory text-navy">
         <SiteHeaderGate />
         <div className="flex-1">{children}</div>
         <SiteFooter />

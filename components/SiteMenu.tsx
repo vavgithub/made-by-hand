@@ -70,14 +70,14 @@ export default function SiteMenu({
           <button
             type="button"
             aria-label="Close menu"
-            className="absolute inset-0 bg-burgundy/25"
+            className="absolute inset-0 bg-navy/35"
             onClick={() => setOpen(false)}
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="relative flex h-full w-full max-w-md flex-col bg-ivory px-10 py-8 text-burgundy shadow-none sm:w-[28rem]"
+            className="relative flex h-full w-full max-w-md flex-col bg-ivory px-10 py-8 text-navy shadow-none sm:w-[28rem]"
           >
             <div className="flex items-start justify-between gap-6">
               <BrandLogo tone="burgundy" />
@@ -106,7 +106,7 @@ export default function SiteMenu({
                     key={link.href}
                     href={link.href}
                     aria-current={active || shopActive ? "page" : undefined}
-                    className={`text-2xl leading-tight ${
+                    className={`text-2xl leading-tight text-burgundy ${
                       link.nested ? "pl-6 text-xl italic" : ""
                     } ${active || shopActive ? "italic" : "hover:italic"}`}
                   >
@@ -117,7 +117,7 @@ export default function SiteMenu({
               })}
             </nav>
 
-            <Botanical className="mt-auto h-36 w-auto self-end opacity-70" />
+            <Botanical className="mt-auto h-36 w-auto self-end" />
           </div>
         </div>
       )}

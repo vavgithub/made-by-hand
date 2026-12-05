@@ -25,7 +25,7 @@ export default function ColorPlate({
     >
       <Botanical
         light={tone === "burgundy"}
-        className="h-[46%] w-auto opacity-70"
+        className="h-[46%] w-auto"
       />
       <span className="sr-only">{label}</span>
     </div>

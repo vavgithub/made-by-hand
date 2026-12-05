@@ -32,7 +32,7 @@ export default async function CollectionsPage() {
               <li key={collection.id}>
                 <Link
                   href={`/collections/${collection.handle}`}
-                  className="group block"
+                  className="group block text-navy"
                 >
                   <div className="relative aspect-[3/2] overflow-hidden bg-linen">
                     {collection.image ? (
@@ -51,7 +51,7 @@ export default async function CollectionsPage() {
                     )}
                   </div>
 
-                  <h2 className="mt-4 text-2xl transition-colors group-hover:text-clay">
+                  <h2 className="mt-4 text-2xl">
                     {collection.title}
                   </h2>
                   {collection.description && (
@@ -59,7 +59,7 @@ export default async function CollectionsPage() {
                       {collection.description}
                     </p>
                   )}
-                  <p className="mt-3 text-xs uppercase tracking-[0.18em] text-clay">
+                  <p className="mt-3 text-xs uppercase tracking-[0.18em] text-burgundy">
                     View collection
                   </p>
                 </Link>

@@ -30,7 +30,7 @@ export default function CartLineControls({
           onClick={() => changeQuantity(quantity - 1)}
           disabled={isPending}
           aria-label="Decrease quantity"
-          className="px-3 py-1.5 leading-none text-ink-soft transition-colors hover:text-clay disabled:opacity-40"
+          className="px-3 py-1.5 leading-none text-navy disabled:opacity-40"
         >
           &minus;
         </button>
@@ -42,7 +42,7 @@ export default function CartLineControls({
           onClick={() => changeQuantity(quantity + 1)}
           disabled={isPending}
           aria-label="Increase quantity"
-          className="px-3 py-1.5 leading-none text-ink-soft transition-colors hover:text-clay disabled:opacity-40"
+          className="px-3 py-1.5 leading-none text-navy disabled:opacity-40"
         >
           +
         </button>
@@ -56,7 +56,7 @@ export default function CartLineControls({
           })
         }
         disabled={isPending}
-        className="text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay disabled:opacity-40"
+        className="text-xs uppercase tracking-[0.16em] text-navy disabled:opacity-40"
       >
         Remove
       </button>

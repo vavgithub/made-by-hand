@@ -7,7 +7,7 @@ export default function Botanical({
   className = "",
   light = false,
 }: BotanicalProps) {
-  const stroke = light ? "#F7F4EF" : "#971b2f";
+  const stroke = light ? "#F7F4EF" : "#6A2C3E";
 
   return (
     <svg

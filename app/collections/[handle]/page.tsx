@@ -44,7 +44,7 @@ export default async function CollectionPage(
           </p>
           <Link
             href="/collections"
-            className="text-xs uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-clay"
+            className="text-xs uppercase tracking-[0.16em] text-burgundy"
           >
             All collections
           </Link>
