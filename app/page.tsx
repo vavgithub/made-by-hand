@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ColorPlate from "@/components/ColorPlate";
 import NewsletterForm from "@/components/NewsletterForm";
+import ProductPhoto from "@/components/ProductPhoto";
 import ProductCard from "@/components/ProductCard";
 import QuietLink from "@/components/QuietLink";
 import SectionIntro from "@/components/SectionIntro";
@@ -11,15 +12,12 @@ const categories = [
     href: "/shop/cushion-covers",
     title: "Cushion covers",
     italic: "For the sofa, the bed, the quiet chair.",
-    tone: "rose" as const,
-    label: "A rose-coloured plate standing in for cushion photography",
   },
   {
     href: "/shop/gift-bags",
     title: "Gift bags",
     italic: "Cloth, in place of paper.",
-    tone: "sage" as const,
-    label: "A sage-coloured plate standing in for gift bag photography",
+    alt: "A cushion cover, standing in until gift bag photography is ready",
   },
 ];
 
@@ -102,7 +100,10 @@ export default async function Home() {
           {categories.map((category) => (
             <li key={category.href} className="text-center">
               <Link href={category.href} className="group block text-navy">
-                <ColorPlate tone={category.tone} label={category.label} />
+                <ProductPhoto
+                  sizes="(min-width: 640px) 40vw, 90vw"
+                  {...("alt" in category ? { alt: category.alt } : {})}
+                />
                 <h3 className="mt-6 text-lg">{category.title}</h3>
                 <p className="mt-2 italic">{category.italic}</p>
               </Link>
@@ -170,7 +171,11 @@ export default async function Home() {
         <ul className="mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-8">
           {details.map((detail) => (
             <li key={detail.title} className="text-center">
-              <ColorPlate tone={detail.tone} label={detail.title} />
+              {detail.title === "Hand embroidery" ? (
+                <ProductPhoto sizes="(min-width: 1024px) 22vw, 45vw" />
+              ) : (
+                <ColorPlate tone={detail.tone} label={detail.title} />
+              )}
               <h3 className="mt-5 text-sm sm:text-base">{detail.title}</h3>
               <p className="mt-3 text-base leading-relaxed">{detail.body}</p>
             </li>
@@ -185,10 +190,7 @@ export default async function Home() {
 
       <section className="bg-ivory px-6 pb-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <ColorPlate
-            tone="mist"
-            label="A mist-coloured plate for a living room still life"
-          />
+          <ProductPhoto sizes="(min-width: 1024px) 45vw, 90vw" />
           <div className="text-center lg:text-left">
             <p className="script-accent">In the room.</p>
             <h2 className="mt-4 text-3xl sm:text-4xl">Lived with, not displayed</h2>

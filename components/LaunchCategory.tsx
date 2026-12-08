@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ProductGrid from "@/components/ProductGrid";
+import ProductPhoto from "@/components/ProductPhoto";
 import QuietLink from "@/components/QuietLink";
 import { getLaunchProducts, type LaunchCategory } from "@/lib/categories";
 
@@ -40,6 +41,12 @@ export default async function LaunchCategoryPage({
         <h1 className="mt-4 text-4xl sm:text-5xl">{text.title}</h1>
         <p className="mt-6 text-lg leading-relaxed">{text.description}</p>
       </header>
+
+      {category === "cushions" && (
+        <div className="mx-auto max-w-3xl px-6 pb-4">
+          <ProductPhoto eager sizes="(min-width: 768px) 48rem, 92vw" />
+        </div>
+      )}
 
       <div className="mx-auto max-w-6xl px-6 pb-24">
         <ProductGrid

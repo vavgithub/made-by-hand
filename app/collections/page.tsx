@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ProductPhoto from "@/components/ProductPhoto";
 import { getCollections } from "@/lib/shopify";
 
 export const metadata = {
@@ -34,8 +35,8 @@ export default async function CollectionsPage() {
                   href={`/collections/${collection.handle}`}
                   className="group block text-navy"
                 >
-                  <div className="relative aspect-[3/2] overflow-hidden bg-linen">
-                    {collection.image ? (
+                  {collection.image ? (
+                    <div className="relative aspect-[3/2] overflow-hidden bg-linen">
                       <Image
                         src={collection.image.url}
                         alt={collection.image.altText ?? collection.title}
@@ -44,12 +45,15 @@ export default async function CollectionsPage() {
                         loading={index === 0 ? "eager" : "lazy"}
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
-                    ) : (
-                      <div className="grid h-full place-items-center text-sm text-ink-soft">
-                        {collection.title}
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <ProductPhoto
+                      eager={index === 0}
+                      sizes="(min-width: 640px) 45vw, 90vw"
+                      zoom
+                      className="aspect-[3/2]"
+                    />
+                  )}
 
                   <h2 className="mt-4 text-2xl">
                     {collection.title}
