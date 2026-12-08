@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ProductPhoto from "@/components/ProductPhoto";
 import CartLineControls from "@/components/CartLineControls";
 import { getCurrentCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/shopify";
@@ -44,7 +45,7 @@ export default async function CartPage() {
                 href={`/products/${line.merchandise.product.handle}`}
                 className="relative h-32 w-26 shrink-0 overflow-hidden bg-linen"
               >
-                {line.merchandise.image && (
+                {line.merchandise.image ? (
                   <Image
                     src={line.merchandise.image.url}
                     alt={
@@ -55,6 +56,8 @@ export default async function CartPage() {
                     sizes="104px"
                     className="object-cover"
                   />
+                ) : (
+                  <ProductPhoto className="h-full w-full" sizes="104px" />
                 )}
               </Link>
 

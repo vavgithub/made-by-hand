@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
+import ProductPhoto from "@/components/ProductPhoto";
 import ProductPurchase from "@/components/ProductPurchase";
 import { getProductByHandle, getProducts } from "@/lib/shopify";
 
@@ -68,7 +69,11 @@ export default async function ProductPage(
       <div className="mx-auto grid max-w-6xl gap-14 px-6 py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <div className="flex flex-col gap-4">
           {product.images.length === 0 ? (
-            <div className="aspect-[4/5] bg-linen" />
+            <ProductPhoto
+              eager
+              sizes="(min-width: 1024px) 55vw, 92vw"
+              className="aspect-[4/5]"
+            />
           ) : (
             product.images.map((image, index) => (
               <div

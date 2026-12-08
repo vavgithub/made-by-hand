@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ColorPlate from "@/components/ColorPlate";
+import ProductPhoto from "@/components/ProductPhoto";
 import QuietLink from "@/components/QuietLink";
 import SectionIntro from "@/components/SectionIntro";
 
@@ -48,10 +48,7 @@ export default function OurStoryPage() {
 
       <section className="bg-beige px-6 py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <ColorPlate
-            tone="rose"
-            label="A rose plate beside the story of the house"
-          />
+          <ProductPhoto sizes="(min-width: 1024px) 45vw, 90vw" />
           <div className="text-center lg:text-left">
             <p className="script-accent">Why it exists.</p>
             <h2 className="mt-4 text-3xl sm:text-4xl">The human touch</h2>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ProductPhoto from "@/components/ProductPhoto";
 import { formatMoney, type ProductListItem } from "@/lib/shopify";
 
 type ProductCardProps = {
@@ -15,8 +16,8 @@ export default function ProductCard({
 }: ProductCardProps) {
   return (
     <Link href={`/products/${product.handle}`} className="group block text-center text-navy">
-      <div className="relative aspect-[3/4] overflow-hidden bg-beige">
-        {product.featuredImage ? (
+      {product.featuredImage ? (
+        <div className="relative aspect-[3/4] overflow-hidden bg-beige">
           <Image
             src={product.featuredImage.url}
             alt={product.featuredImage.altText ?? product.title}
@@ -25,12 +26,10 @@ export default function ProductCard({
             loading={eager ? "eager" : "lazy"}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
-        ) : (
-          <div className="grid h-full place-items-center px-6 italic">
-            Photograph coming soon
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <ProductPhoto eager={eager} sizes={sizes} zoom />
+      )}
 
       <h3 className="mt-5 text-base">{product.title}</h3>
       <p className="mt-2 italic">Made by hand</p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ColorPlate from "@/components/ColorPlate";
+import ProductPhoto from "@/components/ProductPhoto";
 import QuietLink from "@/components/QuietLink";
 
 export const metadata: Metadata = {
@@ -41,10 +41,7 @@ export default function CraftsmanshipPage() {
       </header>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2">
-        <ColorPlate
-          tone="sage"
-          label="A sage plate for cloth and stitch"
-        />
+        <ProductPhoto sizes="(min-width: 1024px) 45vw, 90vw" />
         <ul className="flex flex-col gap-10">
           {practices.map((practice) => (
             <li key={practice.title}>
