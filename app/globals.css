@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f7f4ef;
-  --color-cream: #f7f4ef;
+  --color-ivory: #faf6ef;
+  --color-cream: #faf6ef;
   --color-beige: #f3ede4;
   --color-linen: #f3ede4;
   --color-sand: #e7ddd2;
   --color-rose: #e8d4d0;
   --color-sage: #d7ddd2;
   --color-mist: #d5dde4;
-  --color-burgundy: #6a2c3e;
-  --color-navy: #0c1f3d;
-  --color-ink: #0c1f3d;
-  --color-ink-soft: #0c1f3d;
+  --color-burgundy: #004225;
+  --color-navy: #004225;
+  --color-ink: #004225;
+  --color-ink-soft: #004225;
 }
 
 @theme inline {
@@ -23,7 +23,7 @@
 @layer base {
   body {
     background-color: var(--color-ivory);
-    color: var(--color-navy);
+    color: #004225;
     font-family: var(--font-cormorant), "Times New Roman", serif;
     font-size: 1.125rem;
     font-weight: 400;
@@ -42,7 +42,7 @@
   }
 
   a {
-    color: #6a2c3e;
+    color: #004225;
   }
 
   header a,
@@ -52,8 +52,8 @@
   }
 
   ::selection {
-    background-color: #e8d4d0;
-    color: var(--color-navy);
+    background-color: #f3ede4;
+    color: #004225;
   }
 }
 
@@ -68,13 +68,13 @@
 }
 
 @utility rule-soft {
-  border-color: color-mix(in oklab, var(--color-navy) 16%, transparent);
+  border-color: color-mix(in oklab, #004225 16%, transparent);
 }
 
 .prose-craft {
   font-size: 1.05rem;
   line-height: 1.7;
-  color: var(--color-navy);
+  color: #004225;
   text-transform: none;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .prose-craft a {
-  color: #6a2c3e;
+  color: #004225;
   font-style: italic;
   text-underline-offset: 3px;
 }

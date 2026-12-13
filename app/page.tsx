@@ -55,7 +55,7 @@ export default async function Home() {
           className="pointer-events-none absolute inset-0 opacity-[0.14]"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 20%, transparent 0 18%, rgba(247,244,239,0.45) 18.4% 18.6%, transparent 19%), radial-gradient(circle at 78% 70%, transparent 0 12%, rgba(247,244,239,0.35) 12.4% 12.6%, transparent 13%)",
+              "radial-gradient(circle at 20% 20%, transparent 0 18%, rgba(250,246,239,0.45) 18.4% 18.6%, transparent 19%), radial-gradient(circle at 78% 70%, transparent 0 12%, rgba(250,246,239,0.35) 12.4% 12.6%, transparent 13%)",
           }}
         />
         <div className="relative max-w-3xl pt-24">
