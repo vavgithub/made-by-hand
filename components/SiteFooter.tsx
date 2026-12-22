@@ -50,7 +50,9 @@ export default function SiteFooter() {
             Home textiles shaped by hand embroidery, print and cloth. The first
             pieces are cushion covers and fabric gift bags.
           </p>
-          <p className="site-footer-copy italic">Linen for every house.</p>
+          <p className="site-footer-copy italic">
+            Hand-embroidered pieces for every house.
+          </p>
         </div>
 
         <Column title="Shop" links={shop} />
