@@ -8,13 +8,17 @@ export const metadata = {
 };
 
 export default async function CartPage() {
-  const { cart, error } = await getCurrentCartResult();
+  const { cart, previewCart, error } = await getCurrentCartResult();
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-center text-4xl">Your cart</h1>
       <div className="mt-10">
-        <CartPanel cart={cart ? toPublicCart(cart) : null} error={error} />
+        <CartPanel
+          cart={cart ? toPublicCart(cart) : null}
+          previewCart={previewCart ? toPublicCart(previewCart) : null}
+          error={error}
+        />
       </div>
       <Link
         href="/shop"

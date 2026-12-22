@@ -6,13 +6,17 @@ import { CART_COOKIE } from "@/lib/cart";
 import {
   addPreviewCartLine,
   getPreviewCart,
+  isPreviewCartLineId,
   updatePreviewCartLine,
 } from "@/lib/preview-cart";
 import {
   addCartLine,
+  canUsePreviewCartFallback,
   cartHasZeroShopifyTotal,
   createCart,
   getCart,
+  getLaunchVariant,
+  isPreviewCartFallbackOpen,
   isReviewPreviewEnabled,
   isShopifyConfigured,
   removeCartLine,
@@ -91,6 +95,53 @@ async function readBack(cartId: string): Promise<Cart | null> {
   return getCart(cartId);
 }
 
+async function addPreviewQuantity(
+  variantId: string,
+  quantity: number,
+): Promise<CartActionResult> {
+  const before = variantQuantity(await getPreviewCart(), variantId);
+  const cart = await addPreviewCartLine(variantId, quantity);
+  const accepted = variantQuantity(cart, variantId);
+  const expected = before + quantity;
+  refresh();
+
+  if (accepted !== expected) {
+    return publicResult(
+      false,
+      cart,
+      [],
+      `The preview cart accepted quantity ${accepted}, not ${expected}.`,
+    );
+  }
+
+  return publicResult(
+    true,
+    cart,
+    [],
+    isShopifyConfigured()
+      ? "Added to the preview cart. The total is estimated from the live catalog prices. Preview only; online checkout is not open."
+      : "Added to the preview cart. The total is estimated from the verified launch prices. Checkout is closed.",
+  );
+}
+
+async function updatePreviewQuantity(
+  lineId: string,
+  expected: number,
+): Promise<CartActionResult> {
+  const cart = await updatePreviewCartLine(lineId, expected);
+  const accepted = lineQuantity(cart, lineId);
+  refresh();
+  if (accepted !== expected) {
+    return publicResult(
+      false,
+      cart,
+      [],
+      `The preview cart kept quantity ${accepted}, not ${expected}.`,
+    );
+  }
+  return publicResult(true, cart, [], null);
+}
+
 export async function addToCart(
   variantId: string,
   quantity = 1,
@@ -109,27 +160,20 @@ export async function addToCart(
       );
     }
 
-    const before = variantQuantity(await getPreviewCart(), variantId);
-    const cart = await addPreviewCartLine(variantId, quantity);
-    const accepted = variantQuantity(cart, variantId);
-    const expected = before + quantity;
-    refresh();
+    return addPreviewQuantity(variantId, quantity);
+  }
 
-    if (accepted !== expected) {
-      return publicResult(
-        false,
-        cart,
-        [],
-        `The preview cart accepted quantity ${accepted}, not ${expected}.`,
-      );
+  if (isPreviewCartFallbackOpen()) {
+    const launch = await getLaunchVariant(variantId);
+    if (
+      launch &&
+      canUsePreviewCartFallback(
+        launch.product.handle,
+        launch.variant.availableForSale,
+      )
+    ) {
+      return addPreviewQuantity(variantId, quantity);
     }
-
-    return publicResult(
-      true,
-      cart,
-      [],
-      "Added to the preview cart. The total is estimated from the verified launch prices. Checkout is closed.",
-    );
   }
 
   const cookieStore = await cookies();
@@ -192,6 +236,26 @@ export async function setLineQuantity(
 
   const expected = quantity < 1 ? 0 : quantity;
 
+  if (isPreviewCartLineId(lineId)) {
+    if (!isShopifyConfigured() && !isReviewPreviewEnabled()) {
+      return publicResult(
+        false,
+        null,
+        [],
+        "The live Shopify cart is unavailable in this environment.",
+      );
+    }
+    if (isShopifyConfigured() && !isPreviewCartFallbackOpen()) {
+      return publicResult(
+        false,
+        null,
+        [],
+        "The preview cart is not available.",
+      );
+    }
+    return updatePreviewQuantity(lineId, expected);
+  }
+
   if (!isShopifyConfigured()) {
     if (!isReviewPreviewEnabled()) {
       return publicResult(
@@ -202,18 +266,7 @@ export async function setLineQuantity(
       );
     }
 
-    const cart = await updatePreviewCartLine(lineId, expected);
-    const accepted = lineQuantity(cart, lineId);
-    refresh();
-    if (accepted !== expected) {
-      return publicResult(
-        false,
-        cart,
-        [],
-        `The preview cart kept quantity ${accepted}, not ${expected}.`,
-      );
-    }
-    return publicResult(true, cart, [], null);
+    return updatePreviewQuantity(lineId, expected);
   }
 
   const cartId = (await cookies()).get(CART_COOKIE)?.value;

@@ -6,12 +6,15 @@ import { formatMoney, type ProductVariant } from "@/lib/shopify";
 
 export default function ProductPurchase({
   variants,
+  previewFallback = false,
 }: {
   variants: ProductVariant[];
+  previewFallback?: boolean;
 }) {
-  const previewCart =
+  const localPreviewCart =
     variants.length > 0 &&
     variants.every((variant) => variant.id.startsWith("preview:"));
+  const previewCart = localPreviewCart || previewFallback;
   const [selectedId, setSelectedId] = useState(
     variants.find((variant) => variant.availableForSale)?.id ?? variants[0]?.id,
   );
@@ -23,6 +26,9 @@ export default function ProductPurchase({
   const selected = variants.find((variant) => variant.id === selectedId);
   const hasVariantChoice = variants.length > 1;
   const optionLabel = selected?.selectedOptions[0]?.name ?? "Option";
+  const canAdd = Boolean(
+    selected && (previewCart || selected.availableForSale),
+  );
 
   function handleAddToCart() {
     if (!selected) return;
@@ -72,7 +78,7 @@ export default function ProductPurchase({
                     setSelectedId(variant.id);
                     setAdded(false);
                   }}
-                  disabled={!variant.availableForSale}
+                  disabled={!previewCart && !variant.availableForSale}
                   className={`border px-4 py-2 text-sm transition-colors ${
                     isSelected
                       ? "border-ink bg-ink text-cream"
@@ -119,20 +125,24 @@ export default function ProductPurchase({
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={
-            isPending ||
-            !selected ||
-            (!previewCart && !selected.availableForSale)
-          }
+          disabled={isPending || !canAdd}
           className="min-h-11 flex-1 border border-racing bg-white px-8 py-3.5 text-base tracking-wide text-racing uppercase transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:border-sand disabled:text-ink-soft"
         >
-          {!previewCart && !selected?.availableForSale
+          {!canAdd
             ? "Sold out"
             : isPending
               ? "Adding…"
-              : "Add to cart"}
+              : previewCart
+                ? "ADD TO PREVIEW CART"
+                : "Add to cart"}
         </button>
       </div>
+
+      {previewCart ? (
+        <p className="text-base leading-relaxed">
+          Preview only; online checkout is not open.
+        </p>
+      ) : null}
 
       {added && !isPending && (
         <p className="text-base italic">

@@ -11,10 +11,12 @@ type Overlay = "search" | "cart" | null;
 
 export default function SiteHeader({
   cart,
+  previewCart = null,
   cartError,
   count,
 }: {
   cart: PublicCart | null;
+  previewCart?: PublicCart | null;
   cartError: string | null;
   count: number;
 }) {
@@ -111,6 +113,7 @@ export default function SiteHeader({
       {overlay === "cart" ? (
         <HeaderCart
           cart={cart}
+          previewCart={previewCart}
           error={cartError}
           onClose={() => {
             if (window.history.state?.mbhOverlay) window.history.back();

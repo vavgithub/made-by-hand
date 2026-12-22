@@ -8,42 +8,79 @@ import {
   type PublicCart,
 } from "@/lib/shopify";
 
-export default function CartPanel({
+function CartLines({ cart }: { cart: PublicCart }) {
+  return (
+    <ul className="flex flex-col gap-6">
+      {cart.lines.map((line) => (
+        <li key={line.id} className="flex gap-4 border-b border-black/10 pb-6">
+          <Link
+            href={`/products/${line.merchandise.product.handle}`}
+            className="relative h-24 w-20 shrink-0 overflow-hidden bg-linen"
+          >
+            {line.merchandise.image ? (
+              <ShopifyImage
+                src={line.merchandise.image.url}
+                alt={
+                  line.merchandise.image.altText ??
+                  line.merchandise.product.title
+                }
+                width={line.merchandise.image.width}
+                height={line.merchandise.image.height}
+                sizes="80px"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <ProductPhoto className="h-full w-full" sizes="80px" />
+            )}
+          </Link>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div>
+              <Link
+                href={`/products/${line.merchandise.product.handle}`}
+                className="text-base leading-snug text-racing"
+              >
+                {line.merchandise.product.title}
+              </Link>
+              {line.merchandise.title !== "Default Title" ? (
+                <p className="mt-1 text-sm text-ink-soft">
+                  {line.merchandise.title}
+                </p>
+              ) : null}
+              <p className="mt-1 text-sm tabular-nums">
+                {formatMoney(line.merchandise.price)} each
+              </p>
+            </div>
+            <CartLineControls lineId={line.id} quantity={line.quantity} />
+          </div>
+
+          <p className="shrink-0 text-sm tabular-nums">
+            {formatMoney(line.cost.totalAmount)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CartSection({
   cart,
-  error,
-  compact = false,
+  heading,
 }: {
-  cart: PublicCart | null;
-  error?: string | null;
-  compact?: boolean;
+  cart: PublicCart;
+  heading?: string;
 }) {
-  if (error) {
-    return (
-      <p className="text-base leading-relaxed" role="alert">
-        {error}
-      </p>
-    );
-  }
-
-  if (!cart || cart.lines.length === 0) {
-    return (
-      <div className={compact ? "py-6" : "py-10 text-center"}>
-        <p className="text-lg">Your cart is empty.</p>
-        <Link href="/shop" className="mt-4 inline-flex min-h-11 items-center text-base text-racing">
-          Shop the collection
-        </Link>
-      </div>
-    );
-  }
-
   const zeroTotal = cartHasZeroShopifyTotal(cart);
 
   return (
     <div className="flex flex-col gap-6">
+      {heading ? <h3 className="text-2xl">{heading}</h3> : null}
+
       {cart.estimated ? (
         <p className="text-base leading-relaxed">
-          Preview cart. Live Shopify credentials are unavailable here, so this
-          total is estimated from the verified launch prices. Checkout is closed.
+          {cart.lines.some((line) => !line.merchandise.id.startsWith("preview:"))
+            ? "PREVIEW CART. These amounts are estimated from the live catalog prices. Preview only; online checkout is not open."
+            : "PREVIEW CART. Live Shopify credentials are unavailable here, so this total is estimated from the verified launch prices. Checkout is closed."}
         </p>
       ) : null}
 
@@ -66,56 +103,7 @@ export default function CartPanel({
         </ul>
       ) : null}
 
-      <ul className="flex flex-col gap-6">
-        {cart.lines.map((line) => (
-          <li key={line.id} className="flex gap-4 border-b border-black/10 pb-6">
-            <Link
-              href={`/products/${line.merchandise.product.handle}`}
-              className="relative h-24 w-20 shrink-0 overflow-hidden bg-linen"
-            >
-              {line.merchandise.image ? (
-                <ShopifyImage
-                  src={line.merchandise.image.url}
-                  alt={
-                    line.merchandise.image.altText ??
-                    line.merchandise.product.title
-                  }
-                  width={line.merchandise.image.width}
-                  height={line.merchandise.image.height}
-                  sizes="80px"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <ProductPhoto className="h-full w-full" sizes="80px" />
-              )}
-            </Link>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <div>
-                <Link
-                  href={`/products/${line.merchandise.product.handle}`}
-                  className="text-base leading-snug text-racing"
-                >
-                  {line.merchandise.product.title}
-                </Link>
-                {line.merchandise.title !== "Default Title" ? (
-                  <p className="mt-1 text-sm text-ink-soft">
-                    {line.merchandise.title}
-                  </p>
-                ) : null}
-                <p className="mt-1 text-sm tabular-nums">
-                  {formatMoney(line.merchandise.price)} each
-                </p>
-              </div>
-              <CartLineControls lineId={line.id} quantity={line.quantity} />
-            </div>
-
-            <p className="shrink-0 text-sm tabular-nums">
-              {formatMoney(line.cost.totalAmount)}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <CartLines cart={cart} />
 
       <div className="flex items-baseline justify-between gap-4">
         <span className="text-base">
@@ -125,6 +113,65 @@ export default function CartPanel({
           {formatMoney(cart.cost.subtotalAmount)}
         </span>
       </div>
+    </div>
+  );
+}
+
+export default function CartPanel({
+  cart,
+  previewCart = null,
+  error,
+  compact = false,
+}: {
+  cart: PublicCart | null;
+  previewCart?: PublicCart | null;
+  error?: string | null;
+  compact?: boolean;
+}) {
+  const shopifyCart = cart && !cart.estimated ? cart : null;
+  const estimatedCart = previewCart ?? (cart?.estimated ? cart : null);
+  const hasShopifyLines = Boolean(shopifyCart && shopifyCart.lines.length > 0);
+  const hasPreviewLines = Boolean(
+    estimatedCart && estimatedCart.lines.length > 0,
+  );
+
+  if (error && !hasPreviewLines) {
+    return (
+      <p className="text-base leading-relaxed" role="alert">
+        {error}
+      </p>
+    );
+  }
+
+  if (!hasShopifyLines && !hasPreviewLines) {
+    return (
+      <div className={compact ? "py-6" : "py-10 text-center"}>
+        <p className="text-lg">Your cart is empty.</p>
+        <Link href="/shop" className="mt-4 inline-flex min-h-11 items-center text-base text-racing">
+          Shop the collection
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      {error ? (
+        <p className="text-base leading-relaxed" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {hasShopifyLines && shopifyCart ? (
+        <CartSection
+          cart={shopifyCart}
+          heading={hasPreviewLines ? "Cart" : undefined}
+        />
+      ) : null}
+
+      {hasPreviewLines && estimatedCart ? (
+        <CartSection cart={estimatedCart} heading="PREVIEW CART" />
+      ) : null}
 
       <p className="border border-racing px-6 py-3 text-center text-base text-racing">
         Checkout is closed.
