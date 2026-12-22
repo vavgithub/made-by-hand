@@ -1,3 +1,4 @@
+import { displayCopy, displayHtml, displayTitle } from "@/lib/display-copy";
 import {
   getPreviewCollectionByHandle,
   getPreviewProductByHandle,
@@ -10,6 +11,7 @@ const domain = process.env.SHOPIFY_STORE_DOMAIN;
 const storefrontAccessToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 
 const API_VERSION = "2026-04";
+const BUYER_COUNTRY = "AE";
 
 export function isShopifyConfigured(): boolean {
   return Boolean(domain && storefrontAccessToken);
@@ -128,13 +130,24 @@ export type ProductSortKey =
   | "BEST_SELLING"
   | "RELEVANCE";
 
+export type CartWarning = {
+  code: string;
+  message: string;
+  target: string | null;
+};
+
 export type CartLine = {
   id: string;
   quantity: number;
-  cost: { totalAmount: Money };
+  cost: {
+    amountPerQuantity: Money;
+    subtotalAmount: Money;
+    totalAmount: Money;
+  };
   merchandise: {
     id: string;
     title: string;
+    price: Money;
     image: ProductImage | null;
     product: { title: string; handle: string };
     selectedOptions: Array<{ name: string; value: string }>;
@@ -145,11 +158,19 @@ export type Cart = {
   id: string;
   checkoutUrl: string;
   totalQuantity: number;
+  buyerIdentity: { countryCode: string | null };
+  estimated: boolean;
+  warnings: CartWarning[];
   cost: {
     subtotalAmount: Money;
     totalAmount: Money;
   };
   lines: CartLine[];
+};
+
+export type CartMutationResult = {
+  cart: Cart;
+  warnings: CartWarning[];
 };
 
 const PRODUCT_LIST_FRAGMENT = `
@@ -179,6 +200,9 @@ const CART_FRAGMENT = `
     id
     checkoutUrl
     totalQuantity
+    buyerIdentity {
+      countryCode
+    }
     cost {
       subtotalAmount {
         amount
@@ -194,6 +218,14 @@ const CART_FRAGMENT = `
         id
         quantity
         cost {
+          amountPerQuantity {
+            amount
+            currencyCode
+          }
+          subtotalAmount {
+            amount
+            currencyCode
+          }
           totalAmount {
             amount
             currencyCode
@@ -203,6 +235,10 @@ const CART_FRAGMENT = `
           ... on ProductVariant {
             id
             title
+            price {
+              amount
+              currencyCode
+            }
             selectedOptions {
               name
               value
@@ -224,11 +260,70 @@ const CART_FRAGMENT = `
   }
 `;
 
-type RawCart = Omit<Cart, "lines"> & { lines: { nodes: CartLine[] } };
+type RawCart = Omit<Cart, "lines" | "estimated" | "warnings" | "buyerIdentity"> & {
+  buyerIdentity?: { countryCode: string | null } | null;
+  lines: { nodes: CartLine[] };
+};
 
-function normalizeCart(cart: RawCart | null): Cart | null {
+function normalizeListItem(product: ProductListItem): ProductListItem {
+  return {
+    ...product,
+    title: displayTitle(product.title),
+  };
+}
+
+function normalizeProduct(product: Product): Product {
+  return {
+    ...product,
+    ...normalizeListItem(product),
+    description: displayCopy(product.description),
+    descriptionHtml: displayHtml(product.descriptionHtml),
+    images: product.images.map((image) => ({
+      ...image,
+      altText: image.altText ? displayCopy(image.altText) : image.altText,
+    })),
+  };
+}
+
+function normalizeCart(
+  cart: RawCart | null,
+  warnings: CartWarning[] = [],
+): Cart | null {
   if (!cart) return null;
-  return { ...cart, lines: cart.lines.nodes };
+
+  return {
+    ...cart,
+    estimated: false,
+    warnings,
+    buyerIdentity: {
+      countryCode: cart.buyerIdentity?.countryCode ?? null,
+    },
+    lines: cart.lines.nodes.map((line) => ({
+      ...line,
+      merchandise: {
+        ...line.merchandise,
+        title: displayTitle(line.merchandise.title),
+        product: {
+          ...line.merchandise.product,
+          title: displayTitle(line.merchandise.product.title),
+        },
+      },
+    })),
+  };
+}
+
+export function cartHasZeroShopifyTotal(cart: Cart): boolean {
+  if (cart.estimated || cart.lines.length === 0) return false;
+
+  const subtotal = Number(cart.cost.subtotalAmount.amount);
+  return (
+    cart.totalQuantity < 1 ||
+    subtotal === 0 ||
+    cart.lines.some(
+      (line) =>
+        line.quantity < 1 || Number(line.cost.totalAmount.amount) === 0,
+    )
+  );
 }
 
 export function isReviewPreviewEnabled(): boolean {
@@ -254,14 +349,14 @@ export async function getProducts({
 } = {}): Promise<ProductListItem[]> {
   if (!isShopifyConfigured()) {
     return isReviewPreviewEnabled()
-      ? getPreviewProducts({ first, sortKey, reverse })
+      ? getPreviewProducts({ first, sortKey, reverse }).map(normalizeListItem)
       : [];
   }
 
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
-      query GetProducts($first: Int!, $sortKey: ProductSortKeys!, $reverse: Boolean!) {
+      query GetProducts($first: Int!, $sortKey: ProductSortKeys!, $reverse: Boolean!) @inContext(country: AE) {
         products(first: $first, sortKey: $sortKey, reverse: $reverse) {
           nodes {
             ...ProductListItem
@@ -272,7 +367,7 @@ export async function getProducts({
     variables: { first, sortKey, reverse },
   });
 
-  return data.products.nodes;
+  return data.products.nodes.map(normalizeListItem);
 }
 
 export async function searchProducts(
@@ -280,13 +375,15 @@ export async function searchProducts(
   first = 24,
 ): Promise<ProductListItem[]> {
   if (!isShopifyConfigured()) {
-    return isReviewPreviewEnabled() ? searchPreviewProducts(query, first) : [];
+    return isReviewPreviewEnabled()
+      ? searchPreviewProducts(query, first).map(normalizeListItem)
+      : [];
   }
 
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
-      query SearchProducts($query: String!, $first: Int!) {
+      query SearchProducts($query: String!, $first: Int!) @inContext(country: AE) {
         products(first: $first, query: $query) {
           nodes {
             ...ProductListItem
@@ -297,7 +394,7 @@ export async function searchProducts(
     variables: { query, first },
   });
 
-  return data.products.nodes;
+  return data.products.nodes.map(normalizeListItem);
 }
 
 export async function getCollections(first = 20): Promise<Collection[]> {
@@ -305,13 +402,17 @@ export async function getCollections(first = 20): Promise<Collection[]> {
     return isReviewPreviewEnabled()
       ? PREVIEW_COLLECTIONS.filter((collection) =>
           isLaunchCollectionHandle(collection.handle),
-        )
+        ).map((collection) => ({
+          ...collection,
+          title: displayTitle(collection.title),
+          description: displayCopy(collection.description),
+        }))
       : [];
   }
 
   const data = await shopifyFetch<{ collections: { nodes: Collection[] } }>({
     query: `
-      query GetCollections($first: Int!) {
+      query GetCollections($first: Int!) @inContext(country: AE) {
         collections(first: $first) {
           nodes {
             id
@@ -331,9 +432,13 @@ export async function getCollections(first = 20): Promise<Collection[]> {
     variables: { first },
   });
 
-  return data.collections.nodes.filter((collection) =>
-    isLaunchCollectionHandle(collection.handle),
-  );
+  return data.collections.nodes
+    .filter((collection) => isLaunchCollectionHandle(collection.handle))
+    .map((collection) => ({
+      ...collection,
+      title: displayTitle(collection.title),
+      description: displayCopy(collection.description),
+    }));
 }
 
 export async function getCollectionByHandle(
@@ -344,7 +449,16 @@ export async function getCollectionByHandle(
 
   if (!isShopifyConfigured()) {
     return isReviewPreviewEnabled()
-      ? getPreviewCollectionByHandle(handle, first)
+      ? (() => {
+          const collection = getPreviewCollectionByHandle(handle, first);
+          if (!collection) return null;
+          return {
+            ...collection,
+            title: displayTitle(collection.title),
+            description: displayCopy(collection.description),
+            products: collection.products.map(normalizeListItem),
+          };
+        })()
       : null;
   }
 
@@ -355,7 +469,7 @@ export async function getCollectionByHandle(
   }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
-      query GetCollection($handle: String!, $first: Int!) {
+      query GetCollection($handle: String!, $first: Int!) @inContext(country: AE) {
         collection(handle: $handle) {
           id
           handle
@@ -382,13 +496,20 @@ export async function getCollectionByHandle(
 
   return {
     ...data.collection,
-    products: data.collection.products.nodes,
+    title: displayTitle(data.collection.title),
+    description: displayCopy(data.collection.description),
+    products: data.collection.products.nodes.map(normalizeListItem),
   };
 }
 
 export async function getProductByHandle(handle: string): Promise<Product | null> {
   if (!isShopifyConfigured()) {
-    return isReviewPreviewEnabled() ? getPreviewProductByHandle(handle) : null;
+    return isReviewPreviewEnabled()
+      ? (() => {
+          const product = getPreviewProductByHandle(handle);
+          return product ? normalizeProduct(product) : null;
+        })()
+      : null;
   }
 
   const data = await shopifyFetch<{
@@ -401,7 +522,7 @@ export async function getProductByHandle(handle: string): Promise<Product | null
   }>({
     query: `
       ${PRODUCT_LIST_FRAGMENT}
-      query GetProduct($handle: String!) {
+      query GetProduct($handle: String!) @inContext(country: AE) {
         product(handle: $handle) {
           ...ProductListItem
           description
@@ -438,11 +559,54 @@ export async function getProductByHandle(handle: string): Promise<Product | null
 
   if (!data.product) return null;
 
-  return {
+  return normalizeProduct({
     ...data.product,
     images: data.product.images.nodes,
     variants: data.product.variants.nodes,
-  };
+  });
+}
+
+const CART_MUTATION_FIELDS = `
+  cart {
+    ...CartDetails
+  }
+  userErrors {
+    code
+    field
+    message
+  }
+  warnings {
+    code
+    message
+    target
+  }
+`;
+
+type CartUserError = {
+  code?: string | null;
+  field?: string[] | null;
+  message: string;
+};
+
+type RawCartMutation = {
+  cart: RawCart | null;
+  userErrors: CartUserError[];
+  warnings?: CartWarning[] | null;
+};
+
+function mutationResult(
+  payload: RawCartMutation,
+  fallback: string,
+): CartMutationResult {
+  if (payload.userErrors.length) {
+    throw new Error(payload.userErrors[0].message);
+  }
+  if (!payload.cart) throw new Error(fallback);
+
+  const warnings = payload.warnings ?? [];
+  const cart = normalizeCart(payload.cart, warnings);
+  if (!cart) throw new Error(fallback);
+  return { cart, warnings };
 }
 
 export async function getCart(cartId: string): Promise<Cart | null> {
@@ -451,7 +615,7 @@ export async function getCart(cartId: string): Promise<Cart | null> {
   const data = await shopifyFetch<{ cart: RawCart | null }>({
     query: `
       ${CART_FRAGMENT}
-      query GetCart($cartId: ID!) {
+      query GetCart($cartId: ID!) @inContext(country: AE) {
         cart(id: $cartId) {
           ...CartDetails
         }
@@ -466,136 +630,112 @@ export async function getCart(cartId: string): Promise<Cart | null> {
 export async function createCart(
   merchandiseId: string,
   quantity: number,
-): Promise<Cart> {
+): Promise<CartMutationResult> {
   if (!isShopifyConfigured() || merchandiseId.startsWith("preview:")) {
     throw new Error("Purchase is unavailable in this review preview.");
   }
 
-  const data = await shopifyFetch<{
-    cartCreate: { cart: RawCart | null; userErrors: Array<{ message: string }> };
-  }>({
+  const data = await shopifyFetch<{ cartCreate: RawCartMutation }>({
     query: `
       ${CART_FRAGMENT}
-      mutation CreateCart($lines: [CartLineInput!]!) {
-        cartCreate(input: { lines: $lines }) {
-          cart {
-            ...CartDetails
-          }
-          userErrors {
-            message
-          }
+      mutation CreateCart($lines: [CartLineInput!]!, $buyerIdentity: CartBuyerIdentityInput!) @inContext(country: AE) {
+        cartCreate(input: { lines: $lines, buyerIdentity: $buyerIdentity }) {
+          ${CART_MUTATION_FIELDS}
         }
       }
     `,
-    variables: { lines: [{ merchandiseId, quantity }] },
+    variables: {
+      lines: [{ merchandiseId, quantity }],
+      buyerIdentity: { countryCode: BUYER_COUNTRY },
+    },
   });
 
-  const { cart, userErrors } = data.cartCreate;
-  if (userErrors.length) throw new Error(userErrors[0].message);
-  if (!cart) throw new Error("Failed to create cart");
+  return mutationResult(data.cartCreate, "Failed to create cart");
+}
 
-  return normalizeCart(cart)!;
+export async function updateCartBuyerIdentity(
+  cartId: string,
+): Promise<CartMutationResult> {
+  const data = await shopifyFetch<{
+    cartBuyerIdentityUpdate: RawCartMutation;
+  }>({
+    query: `
+      ${CART_FRAGMENT}
+      mutation UpdateCartBuyerIdentity($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) @inContext(country: AE) {
+        cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+          ${CART_MUTATION_FIELDS}
+        }
+      }
+    `,
+    variables: {
+      cartId,
+      buyerIdentity: { countryCode: BUYER_COUNTRY },
+    },
+  });
+
+  return mutationResult(
+    data.cartBuyerIdentityUpdate,
+    "Failed to set the cart buyer country",
+  );
 }
 
 export async function addCartLine(
   cartId: string,
   merchandiseId: string,
   quantity: number,
-): Promise<Cart> {
-  const data = await shopifyFetch<{
-    cartLinesAdd: {
-      cart: RawCart | null;
-      userErrors: Array<{ message: string }>;
-    };
-  }>({
+): Promise<CartMutationResult> {
+  const data = await shopifyFetch<{ cartLinesAdd: RawCartMutation }>({
     query: `
       ${CART_FRAGMENT}
-      mutation AddCartLine($cartId: ID!, $lines: [CartLineInput!]!) {
+      mutation AddCartLine($cartId: ID!, $lines: [CartLineInput!]!) @inContext(country: AE) {
         cartLinesAdd(cartId: $cartId, lines: $lines) {
-          cart {
-            ...CartDetails
-          }
-          userErrors {
-            message
-          }
+          ${CART_MUTATION_FIELDS}
         }
       }
     `,
     variables: { cartId, lines: [{ merchandiseId, quantity }] },
   });
 
-  const { cart, userErrors } = data.cartLinesAdd;
-  if (userErrors.length) throw new Error(userErrors[0].message);
-  if (!cart) throw new Error("Failed to add item to cart");
-
-  return normalizeCart(cart)!;
+  return mutationResult(data.cartLinesAdd, "Failed to add item to cart");
 }
 
 export async function updateCartLine(
   cartId: string,
   lineId: string,
   quantity: number,
-): Promise<Cart> {
-  const data = await shopifyFetch<{
-    cartLinesUpdate: {
-      cart: RawCart | null;
-      userErrors: Array<{ message: string }>;
-    };
-  }>({
+): Promise<CartMutationResult> {
+  const data = await shopifyFetch<{ cartLinesUpdate: RawCartMutation }>({
     query: `
       ${CART_FRAGMENT}
-      mutation UpdateCartLine($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+      mutation UpdateCartLine($cartId: ID!, $lines: [CartLineUpdateInput!]!) @inContext(country: AE) {
         cartLinesUpdate(cartId: $cartId, lines: $lines) {
-          cart {
-            ...CartDetails
-          }
-          userErrors {
-            message
-          }
+          ${CART_MUTATION_FIELDS}
         }
       }
     `,
     variables: { cartId, lines: [{ id: lineId, quantity }] },
   });
 
-  const { cart, userErrors } = data.cartLinesUpdate;
-  if (userErrors.length) throw new Error(userErrors[0].message);
-  if (!cart) throw new Error("Failed to update cart");
-
-  return normalizeCart(cart)!;
+  return mutationResult(data.cartLinesUpdate, "Failed to update cart");
 }
 
 export async function removeCartLine(
   cartId: string,
   lineId: string,
-): Promise<Cart> {
-  const data = await shopifyFetch<{
-    cartLinesRemove: {
-      cart: RawCart | null;
-      userErrors: Array<{ message: string }>;
-    };
-  }>({
+): Promise<CartMutationResult> {
+  const data = await shopifyFetch<{ cartLinesRemove: RawCartMutation }>({
     query: `
       ${CART_FRAGMENT}
-      mutation RemoveCartLine($cartId: ID!, $lineIds: [ID!]!) {
+      mutation RemoveCartLine($cartId: ID!, $lineIds: [ID!]!) @inContext(country: AE) {
         cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
-          cart {
-            ...CartDetails
-          }
-          userErrors {
-            message
-          }
+          ${CART_MUTATION_FIELDS}
         }
       }
     `,
     variables: { cartId, lineIds: [lineId] },
   });
 
-  const { cart, userErrors } = data.cartLinesRemove;
-  if (userErrors.length) throw new Error(userErrors[0].message);
-  if (!cart) throw new Error("Failed to remove cart item");
-
-  return normalizeCart(cart)!;
+  return mutationResult(data.cartLinesRemove, "Failed to remove cart item");
 }
 
 export function formatMoney(money: Money): string {

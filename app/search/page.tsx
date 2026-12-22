@@ -37,7 +37,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
         ) : (
           <>
             <div className="border-b rule-soft pb-6">
-              <p className="text-xs uppercase tracking-[0.16em] text-ink-soft">
+              <p className="text-sm uppercase tracking-[0.16em] text-ink-soft">
                 {products.length}{" "}
                 {products.length === 1 ? "result" : "results"} for &ldquo;
                 {query}&rdquo;

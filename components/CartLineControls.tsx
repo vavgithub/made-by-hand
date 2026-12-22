@@ -24,17 +24,17 @@ export default function CartLineControls({
         isPending ? "opacity-50" : ""
       }`}
     >
-      <div className="flex items-center border border-sand">
+      <div className="flex items-center border border-racing">
         <button
           type="button"
           onClick={() => changeQuantity(quantity - 1)}
           disabled={isPending}
           aria-label="Decrease quantity"
-          className="px-3 py-1.5 leading-none text-navy disabled:opacity-40"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center leading-none text-racing disabled:opacity-40"
         >
           &minus;
         </button>
-        <span className="min-w-8 text-center text-sm tabular-nums">
+        <span className="min-w-8 text-center text-base tabular-nums">
           {quantity}
         </span>
         <button
@@ -42,7 +42,7 @@ export default function CartLineControls({
           onClick={() => changeQuantity(quantity + 1)}
           disabled={isPending}
           aria-label="Increase quantity"
-          className="px-3 py-1.5 leading-none text-navy disabled:opacity-40"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center leading-none text-racing disabled:opacity-40"
         >
           +
         </button>
@@ -56,7 +56,7 @@ export default function CartLineControls({
           })
         }
         disabled={isPending}
-        className="text-xs uppercase tracking-[0.16em] text-navy disabled:opacity-40"
+        className="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.16em] text-racing disabled:opacity-40"
       >
         Remove
       </button>

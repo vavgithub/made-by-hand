@@ -8,7 +8,7 @@ export default function SortSelect({ value }: { value: SortValue }) {
     <Form action="/shop" scroll={false} className="flex items-center gap-3">
       <label
         htmlFor="sort"
-        className="text-xs uppercase tracking-[0.16em] text-ink-soft"
+        className="text-sm uppercase tracking-[0.16em] text-ink-soft"
       >
         Sort
       </label>
@@ -17,7 +17,7 @@ export default function SortSelect({ value }: { value: SortValue }) {
         name="sort"
         defaultValue={value}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className="border border-sand bg-cream px-3 py-2 text-xs text-ink focus:outline-none"
+        className="min-h-11 border border-racing bg-cream px-3 py-2 text-base text-ink focus:outline-none"
       >
         {sortOptions.map((option) => (
           <option key={option.value} value={option.value}>
@@ -27,7 +27,7 @@ export default function SortSelect({ value }: { value: SortValue }) {
       </select>
       <button
         type="submit"
-        className="text-xs uppercase tracking-[0.16em] text-navy"
+        className="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.16em] text-racing"
       >
         Apply
       </button>

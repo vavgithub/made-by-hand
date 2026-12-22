@@ -42,13 +42,13 @@ export default async function CollectionPage(
 
       <div className="mx-auto max-w-6xl px-6 py-14">
         <div className="flex flex-wrap items-center justify-between gap-5 border-b rule-soft pb-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-ink-soft">
+          <p className="text-sm uppercase tracking-[0.16em] text-ink-soft">
             {collection.products.length}{" "}
             {collection.products.length === 1 ? "piece" : "pieces"}
           </p>
           <Link
             href="/collections"
-            className="text-xs uppercase tracking-[0.16em] text-burgundy"
+            className="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.16em] text-racing"
           >
             All collections
           </Link>

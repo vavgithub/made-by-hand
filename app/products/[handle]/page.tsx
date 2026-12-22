@@ -46,8 +46,8 @@ export default async function ProductPage(
         <PreviewNotice />
       ) : null}
       <div className="mx-auto max-w-6xl px-6 pt-8">
-        <nav className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-ink-soft">
-          <Link href="/shop" className="text-burgundy">
+        <nav className="flex items-center gap-2 text-sm uppercase tracking-[0.18em] text-ink-soft">
+          <Link href="/shop" className="inline-flex min-h-11 items-center text-racing">
             Shop
           </Link>
           <span aria-hidden="true">/</span>

@@ -9,8 +9,8 @@ export default function ProductPurchase({
 }: {
   variants: ProductVariant[];
 }) {
-  const previewOnly =
-    variants.length === 0 ||
+  const previewCart =
+    variants.length > 0 &&
     variants.every((variant) => variant.id.startsWith("preview:"));
   const [selectedId, setSelectedId] = useState(
     variants.find((variant) => variant.availableForSale)?.id ?? variants[0]?.id,
@@ -30,8 +30,17 @@ export default function ProductPurchase({
 
     startTransition(async () => {
       try {
-        await addToCart(selected.id, quantity);
+        const result = await addToCart(selected.id, quantity);
+        if (!result.ok) {
+          setAdded(false);
+          setError(
+            result.message ??
+              "Shopify did not keep this piece in the cart with a payable quantity.",
+          );
+          return;
+        }
         setAdded(true);
+        if (result.message) setError(result.message);
       } catch (cause) {
         setError(
           cause instanceof Error ? cause.message : "Could not add to cart",
@@ -48,7 +57,7 @@ export default function ProductPurchase({
 
       {hasVariantChoice && (
         <fieldset>
-          <legend className="text-xs uppercase tracking-[0.2em] text-ink-soft">
+          <legend className="text-sm uppercase tracking-[0.2em] text-ink-soft">
             {optionLabel}
           </legend>
           <div className="mt-4 flex flex-wrap gap-2.5">
@@ -80,26 +89,26 @@ export default function ProductPurchase({
 
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">
+          <p className="text-sm uppercase tracking-[0.2em] text-ink-soft">
             Quantity
           </p>
-          <div className="mt-4 flex items-center border border-sand">
+          <div className="mt-4 flex items-center border border-racing">
             <button
               type="button"
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               disabled={quantity <= 1}
-              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:opacity-70 disabled:opacity-30"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-lg leading-none text-racing transition-colors hover:opacity-70 disabled:opacity-30"
               aria-label="Decrease quantity"
             >
               &minus;
             </button>
-            <span className="min-w-10 text-center text-sm tabular-nums">
+            <span className="min-w-10 text-center text-base tabular-nums">
               {quantity}
             </span>
             <button
               type="button"
               onClick={() => setQuantity((value) => value + 1)}
-              className="px-4 py-2.5 text-lg leading-none text-ink-soft transition-colors hover:opacity-70"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-lg leading-none text-racing transition-colors hover:opacity-70"
               aria-label="Increase quantity"
             >
               +
@@ -110,22 +119,26 @@ export default function ProductPurchase({
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={previewOnly || isPending || !selected?.availableForSale}
-          className="flex-1 border border-black bg-white px-8 py-3.5 text-sm tracking-wide text-black uppercase transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:border-sand disabled:text-ink-soft"
+          disabled={
+            isPending ||
+            !selected ||
+            (!previewCart && !selected.availableForSale)
+          }
+          className="min-h-11 flex-1 border border-racing bg-white px-8 py-3.5 text-base tracking-wide text-racing uppercase transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:border-sand disabled:text-ink-soft"
         >
-          {previewOnly
-            ? "Preview only"
-            : !selected?.availableForSale
-              ? "Sold out"
-              : isPending
-                ? "Adding…"
-                : "Add to cart"}
+          {!previewCart && !selected?.availableForSale
+            ? "Sold out"
+            : isPending
+              ? "Adding…"
+              : "Add to cart"}
         </button>
       </div>
 
       {added && !isPending && (
         <p className="text-base italic">
-          Added to your cart — it&rsquo;s waiting for you.
+          {previewCart
+            ? "Added to the preview cart. Checkout is closed."
+            : "Added to your cart."}
         </p>
       )}
 
