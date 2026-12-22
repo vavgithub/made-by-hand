@@ -22,8 +22,25 @@ export const LAUNCH_COLLECTION_HANDLES = [
   "gift-bags",
 ] as const;
 
+export const LAUNCH_PRODUCT_HANDLES = [
+  "dachshund-cushion-cover",
+  "bunny-cushion-cover",
+  "lavender-gift-bag",
+  "butterfly-gift-bag",
+] as const;
+
+export const CHECKOUT_OPEN = false;
+
 export function isLaunchCollectionHandle(handle: string): boolean {
   return (LAUNCH_COLLECTION_HANDLES as readonly string[]).includes(handle);
+}
+
+export function isLaunchProductHandle(handle: string): boolean {
+  return (LAUNCH_PRODUCT_HANDLES as readonly string[]).includes(handle);
+}
+
+export function isPreviewCartFallbackOpen(): boolean {
+  return isShopifyConfigured() && !CHECKOUT_OPEN;
 }
 
 type ShopifyFetchOptions = {
@@ -600,6 +617,75 @@ export async function getProductByHandle(handle: string): Promise<Product | null
     images: data.product.images.nodes,
     variants: data.product.variants.nodes,
   });
+}
+
+export async function getLaunchVariant(variantId: string): Promise<{
+  product: Product;
+  variant: ProductVariant;
+} | null> {
+  if (!isShopifyConfigured() || variantId.startsWith("preview:")) return null;
+
+  const data = await shopifyFetch<{
+    node:
+      | (ProductVariant & {
+          product: { handle: string };
+        })
+      | null;
+  }>({
+    query: `
+      query GetLaunchVariant($id: ID!) @inContext(country: AE) {
+        node(id: $id) {
+          ... on ProductVariant {
+            id
+            title
+            availableForSale
+            price {
+              amount
+              currencyCode
+            }
+            selectedOptions {
+              name
+              value
+            }
+            product {
+              handle
+            }
+          }
+        }
+      }
+    `,
+    variables: { id: variantId },
+  });
+
+  const handle = data.node?.product.handle;
+  if (!data.node || !handle || !isLaunchProductHandle(handle)) return null;
+
+  const product = await getProductByHandle(handle);
+  const variant = product?.variants.find((item) => item.id === variantId);
+  if (!product || !variant) return null;
+
+  const collections = await Promise.all(
+    LAUNCH_COLLECTION_HANDLES.map((collectionHandle) =>
+      getCollectionByHandle(collectionHandle),
+    ),
+  );
+  const inLaunchCollection = collections.some((collection) =>
+    collection?.products.some((item) => item.handle === handle),
+  );
+  if (!inLaunchCollection) return null;
+
+  return { product, variant };
+}
+
+export function canUsePreviewCartFallback(
+  productHandle: string,
+  availableForSale: boolean,
+): boolean {
+  return (
+    isPreviewCartFallbackOpen() &&
+    isLaunchProductHandle(productHandle) &&
+    !availableForSale
+  );
 }
 
 const CART_MUTATION_FIELDS = `

@@ -1,6 +1,14 @@
 import { cookies } from "next/headers";
 import { PREVIEW_PRODUCTS } from "@/lib/preview-catalog";
-import type { Cart, CartLine, Money } from "@/lib/shopify";
+import {
+  getLaunchVariant,
+  isShopifyConfigured,
+  type Cart,
+  type CartLine,
+  type Money,
+  type Product,
+  type ProductVariant,
+} from "@/lib/shopify";
 
 export const PREVIEW_CART_COOKIE = "previewCart";
 
@@ -11,6 +19,11 @@ type PreviewCartLine = {
 
 type PreviewCartState = {
   lines: PreviewCartLine[];
+};
+
+type CatalogItem = {
+  product: Pick<Product, "title" | "handle" | "featuredImage">;
+  variant: ProductVariant;
 };
 
 const COOKIE_OPTIONS = {
@@ -44,34 +57,62 @@ function readState(raw: string | undefined): PreviewCartState {
   }
 }
 
-function toCart(state: PreviewCartState): Cart | null {
+async function resolveCatalogItem(
+  variantId: string,
+): Promise<CatalogItem | null> {
+  if (isShopifyConfigured()) {
+    const live = await getLaunchVariant(variantId);
+    if (!live) return null;
+    return {
+      product: {
+        title: live.product.title,
+        handle: live.product.handle,
+        featuredImage: live.product.featuredImage,
+      },
+      variant: live.variant,
+    };
+  }
+
+  const product = PREVIEW_PRODUCTS.find((item) =>
+    item.variants.some((variant) => variant.id === variantId),
+  );
+  const variant = product?.variants.find((item) => item.id === variantId);
+  if (!product || !variant) return null;
+  return {
+    product: {
+      title: product.title,
+      handle: product.handle,
+      featuredImage: product.featuredImage,
+    },
+    variant,
+  };
+}
+
+async function toCart(state: PreviewCartState): Promise<Cart | null> {
   const lines: CartLine[] = [];
 
   for (const line of state.lines) {
-    const product = PREVIEW_PRODUCTS.find((item) =>
-      item.variants.some((variant) => variant.id === line.variantId),
-    );
-    const variant = product?.variants.find((item) => item.id === line.variantId);
-    if (!product || !variant) continue;
+    const item = await resolveCatalogItem(line.variantId);
+    if (!item) continue;
 
-    const unit = Number(variant.price.amount);
+    const unit = Number(item.variant.price.amount);
     const lineTotal = money(unit * line.quantity);
 
     lines.push({
-      id: `preview-line:${variant.id}`,
+      id: `preview-line:${item.variant.id}`,
       quantity: line.quantity,
       cost: {
-        amountPerQuantity: variant.price,
+        amountPerQuantity: item.variant.price,
         subtotalAmount: lineTotal,
         totalAmount: lineTotal,
       },
       merchandise: {
-        id: variant.id,
-        title: variant.title,
-        price: variant.price,
-        image: product.featuredImage,
-        product: { title: product.title, handle: product.handle },
-        selectedOptions: variant.selectedOptions,
+        id: item.variant.id,
+        title: item.variant.title,
+        price: item.variant.price,
+        image: item.product.featuredImage,
+        product: { title: item.product.title, handle: item.product.handle },
+        selectedOptions: item.variant.selectedOptions,
       },
     });
   }
@@ -115,11 +156,9 @@ export async function addPreviewCartLine(
   variantId: string,
   quantity: number,
 ): Promise<Cart> {
-  const product = PREVIEW_PRODUCTS.find((item) =>
-    item.variants.some((variant) => variant.id === variantId),
-  );
-  if (!product) {
-    throw new Error("That preview piece is not in the review catalog.");
+  const item = await resolveCatalogItem(variantId);
+  if (!item) {
+    throw new Error("That piece is not in the launch catalog.");
   }
 
   const state = readState((await cookies()).get(PREVIEW_CART_COOKIE)?.value);
@@ -128,7 +167,7 @@ export async function addPreviewCartLine(
   else state.lines.push({ variantId, quantity });
 
   await writePreviewCart(state);
-  const cart = toCart(state);
+  const cart = await toCart(state);
   if (!cart) throw new Error("Preview cart could not be updated.");
   return cart;
 }
@@ -153,4 +192,8 @@ export async function removePreviewCartLine(
   lineId: string,
 ): Promise<Cart | null> {
   return updatePreviewCartLine(lineId, 0);
+}
+
+export function isPreviewCartLineId(lineId: string): boolean {
+  return lineId.startsWith("preview-line:");
 }

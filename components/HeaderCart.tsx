@@ -6,14 +6,24 @@ import type { PublicCart } from "@/lib/shopify";
 
 export default function HeaderCart({
   cart,
+  previewCart = null,
   error,
   onClose,
 }: {
   cart: PublicCart | null;
+  previewCart?: PublicCart | null;
   error: string | null;
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const hasActualCart = Boolean(
+    cart && !cart.estimated && cart.lines.length > 0,
+  );
+  const hasPreviewCart = Boolean(
+    (previewCart && previewCart.lines.length > 0) ||
+      (cart?.estimated && cart.lines.length > 0),
+  );
+  const previewOnly = hasPreviewCart && !hasActualCart;
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -30,11 +40,13 @@ export default function HeaderCart({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Cart"
+        aria-label={previewOnly ? "Preview cart" : "Cart"}
         className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-white px-6 py-6 text-black sm:w-[28rem]"
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 className="text-2xl">Cart</h2>
+          <h2 className="text-2xl">
+            {previewOnly ? "PREVIEW CART" : "Cart"}
+          </h2>
           <button
             ref={closeRef}
             type="button"
@@ -44,7 +56,12 @@ export default function HeaderCart({
             Close
           </button>
         </div>
-        <CartPanel cart={cart} error={error} compact />
+        <CartPanel
+          cart={cart}
+          previewCart={previewCart}
+          error={error}
+          compact
+        />
       </div>
     </div>
   );

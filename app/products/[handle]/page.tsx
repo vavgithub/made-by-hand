@@ -6,6 +6,7 @@ import ProductPhoto from "@/components/ProductPhoto";
 import ProductPurchase from "@/components/ProductPurchase";
 import ShopifyImage from "@/components/ShopifyImage";
 import {
+  canUsePreviewCartFallback,
   getProductByHandle,
   getProducts,
   isPreviewCatalogActive,
@@ -88,7 +89,12 @@ export default async function ProductPage(
           <h1 className="mt-3 text-4xl leading-tight">{product.title}</h1>
 
           <div className="mt-8 border-t rule-soft pt-8">
-            <ProductPurchase variants={product.variants} />
+            <ProductPurchase
+              variants={product.variants}
+              previewFallback={product.variants.some((variant) =>
+                canUsePreviewCartFallback(product.handle, variant.availableForSale),
+              )}
+            />
           </div>
 
           {product.descriptionHtml ? (

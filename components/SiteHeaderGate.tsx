@@ -1,15 +1,22 @@
-import { getCurrentCartResult } from "@/lib/cart";
+import { acceptedShopifyQuantity, getCurrentCartResult } from "@/lib/cart";
 import SiteHeader from "@/components/SiteHeader";
 import { toPublicCart } from "@/lib/shopify";
 
 export default async function SiteHeaderGate() {
-  const { cart, error } = await getCurrentCartResult();
+  const { cart, previewCart, error } = await getCurrentCartResult();
+  const publicCart = cart ? toPublicCart(cart) : null;
+  const publicPreviewCart = previewCart ? toPublicCart(previewCart) : null;
+  const previewCount =
+    publicCart?.estimated
+      ? publicCart.totalQuantity
+      : (publicPreviewCart?.totalQuantity ?? 0);
 
   return (
     <SiteHeader
-      cart={cart ? toPublicCart(cart) : null}
+      cart={publicCart}
+      previewCart={publicPreviewCart}
       cartError={error}
-      count={cart?.totalQuantity ?? 0}
+      count={acceptedShopifyQuantity(cart) + previewCount}
     />
   );
 }
