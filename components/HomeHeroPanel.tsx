@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HomeHeroVideo from "@/components/HomeHeroVideo";
 
 type HomeHeroPanelProps = {
   href: string;
@@ -9,6 +10,7 @@ type HomeHeroPanelProps = {
   tone: "light" | "dark";
   crop: "cushion" | "bags";
   eager?: boolean;
+  video?: boolean;
 };
 
 export default function HomeHeroPanel({
@@ -20,33 +22,35 @@ export default function HomeHeroPanel({
   tone,
   crop,
   eager = false,
+  video = false,
 }: HomeHeroPanelProps) {
   const textClass = tone === "light" ? "text-black" : "text-white";
-  const gradientClass =
-    tone === "light"
-      ? "bg-gradient-to-t from-white/55 via-white/10 to-transparent"
-      : "bg-gradient-to-t from-black/55 via-black/15 to-transparent";
 
   return (
-    <section className="home-hero relative w-full overflow-hidden">
-      <picture>
-        {imageSrcMobile ? (
-          <source media="(max-width: 767px)" srcSet={imageSrcMobile} />
-        ) : null}
-        {/* Local homepage photography from the Hifi frames. */}
-        <img
-          src={imageSrc}
-          alt={imageAlt}
-          className={`home-hero-photo home-hero-photo-${crop}`}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-        />
-      </picture>
-
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[48%] ${gradientClass}`}
-      />
+    <section
+      className={`home-hero relative w-full overflow-hidden${
+        video ? " home-hero-video" : ""
+      }`}
+    >
+      {video ? (
+        <HomeHeroVideo alt={imageAlt} />
+      ) : (
+        <div className="home-hero-media">
+          <picture>
+            {imageSrcMobile ? (
+              <source media="(max-width: 767px)" srcSet={imageSrcMobile} />
+            ) : null}
+            {/* Local homepage photography from the Hifi frames. */}
+            <img
+              src={imageSrc}
+              alt={imageAlt}
+              className={`home-hero-photo home-hero-photo-${crop}`}
+              loading={eager ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </picture>
+        </div>
+      )}
 
       <div className={`home-hero-copy ${textClass}`}>
         <h2 className="home-hero-heading">

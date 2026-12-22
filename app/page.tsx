@@ -7,11 +7,12 @@ export default function Home() {
         <HomeHeroPanel
           href="/shop/cushion-covers"
           imageSrc="/home/cushion-lifestyle.webp"
-          imageAlt="White cushion with black piping and an embroidered dachshund, resting on a cream sofa"
+          imageAlt="Record player and two embroidered cushions, one with a dachshund and one with a bunny, on a wooden table"
           heading={["CUSHIONS FOR", "EVERY HOUSE"]}
           tone="light"
           crop="cushion"
           eager
+          video
         />
         <HomeHeroPanel
           href="/shop/gift-bags"
