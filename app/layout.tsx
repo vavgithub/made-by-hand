@@ -12,13 +12,20 @@ const cormorant = Cormorant({
   variable: "--font-cormorant",
 });
 
+const siteTitle = "Made by Hand — Hand-embroidered cushions & gift bags";
+const siteDescription =
+  "Made by Hand makes hand-embroidered cotton percale cushions and gift bags. The first collection is two cushion covers and two fabric gift bags.";
+
 export const metadata: Metadata = {
   title: {
-    default: "Made by Hand — Linen for every house",
+    default: siteTitle,
     template: "%s — Made by Hand",
   },
-  description:
-    "Made by Hand makes decorative cushion covers and fabric gift bags for the home. Thoughtfully made, for everyday living.",
+  description: siteDescription,
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
