@@ -2,14 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import CartPanel from "@/components/CartPanel";
-import type { Cart } from "@/lib/shopify";
+import type { PublicCart } from "@/lib/shopify";
 
 export default function HeaderCart({
   cart,
   error,
   onClose,
 }: {
-  cart: Cart | null;
+  cart: PublicCart | null;
   error: string | null;
   onClose: () => void;
 }) {

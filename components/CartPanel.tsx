@@ -2,14 +2,18 @@ import Link from "next/link";
 import CartLineControls from "@/components/CartLineControls";
 import ProductPhoto from "@/components/ProductPhoto";
 import ShopifyImage from "@/components/ShopifyImage";
-import { cartHasZeroShopifyTotal, formatMoney, type Cart } from "@/lib/shopify";
+import {
+  cartHasZeroShopifyTotal,
+  formatMoney,
+  type PublicCart,
+} from "@/lib/shopify";
 
 export default function CartPanel({
   cart,
   error,
   compact = false,
 }: {
-  cart: Cart | null;
+  cart: PublicCart | null;
   error?: string | null;
   compact?: boolean;
 }) {

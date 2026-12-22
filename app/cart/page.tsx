@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CartPanel from "@/components/CartPanel";
 import { getCurrentCartResult } from "@/lib/cart";
+import { toPublicCart } from "@/lib/shopify";
 
 export const metadata = {
   title: "Cart",
@@ -13,7 +14,7 @@ export default async function CartPage() {
     <main className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-center text-4xl">Your cart</h1>
       <div className="mt-10">
-        <CartPanel cart={cart} error={error} />
+        <CartPanel cart={cart ? toPublicCart(cart) : null} error={error} />
       </div>
       <Link
         href="/shop"

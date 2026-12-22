@@ -5,7 +5,7 @@ import BrandLogo from "@/components/BrandLogo";
 import HeaderCart from "@/components/HeaderCart";
 import HeaderSearch from "@/components/HeaderSearch";
 import SiteMenu from "@/components/SiteMenu";
-import type { Cart } from "@/lib/shopify";
+import type { PublicCart } from "@/lib/shopify";
 
 type Overlay = "search" | "cart" | null;
 
@@ -14,7 +14,7 @@ export default function SiteHeader({
   cartError,
   count,
 }: {
-  cart: Cart | null;
+  cart: PublicCart | null;
   cartError: string | null;
   count: number;
 }) {

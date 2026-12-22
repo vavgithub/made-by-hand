@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { CART_COOKIE } from "@/lib/cart";
 import {
   addPreviewCartLine,
+  getPreviewCart,
   updatePreviewCartLine,
 } from "@/lib/preview-cart";
 import {
@@ -15,10 +16,14 @@ import {
   isReviewPreviewEnabled,
   isShopifyConfigured,
   removeCartLine,
+  publicCartLineId,
+  toPublicCart,
+  toPublicWarnings,
   updateCartBuyerIdentity,
   updateCartLine,
   type Cart,
   type CartWarning,
+  type PublicCart,
 } from "@/lib/shopify";
 
 const COOKIE_OPTIONS = {
@@ -31,7 +36,7 @@ const COOKIE_OPTIONS = {
 
 export type CartActionResult = {
   ok: boolean;
-  cart: Cart | null;
+  cart: PublicCart | null;
   warnings: CartWarning[];
   message: string | null;
 };
@@ -43,36 +48,43 @@ function warningText(warnings: CartWarning[]): string | null {
     .join(" ");
 }
 
-function readbackMessage(
+function variantQuantity(cart: Cart | null, variantId: string): number {
+  return (
+    cart?.lines.find((line) => line.merchandise.id === variantId)?.quantity ?? 0
+  );
+}
+
+function findLine(cart: Cart | null, lineId: string) {
+  return (
+    cart?.lines.find(
+      (line) =>
+        line.id === lineId ||
+        publicCartLineId(line.id) === publicCartLineId(lineId),
+    ) ?? null
+  );
+}
+
+function lineQuantity(cart: Cart | null, lineId: string): number {
+  return findLine(cart, lineId)?.quantity ?? 0;
+}
+
+function zeroTotalMessage(cart: Cart): string {
+  const country = cart.buyerIdentity.countryCode ?? "none";
+  return `Shopify returned quantity ${cart.totalQuantity} and subtotal ${cart.cost.subtotalAmount.amount} ${cart.cost.subtotalAmount.currencyCode}. Buyer country on the cart is ${country}. This is the Storefront amount, not an estimated total.`;
+}
+
+function publicResult(
+  ok: boolean,
   cart: Cart | null,
   warnings: CartWarning[],
-  expectedMerchandiseId?: string,
-  expectedMinimumQuantity?: number,
-): string | null {
-  if (!cart) return "Shopify did not return a cart after the update.";
-
-  const line = expectedMerchandiseId
-    ? cart.lines.find((item) => item.merchandise.id === expectedMerchandiseId)
-    : null;
-
-  if (expectedMerchandiseId && !line) {
-    return "Shopify did not keep the selected variant in the cart.";
-  }
-
-  if (
-    line &&
-    expectedMinimumQuantity &&
-    line.quantity < expectedMinimumQuantity
-  ) {
-    return `Shopify kept quantity ${line.quantity} for this line, not ${expectedMinimumQuantity}.`;
-  }
-
-  if (cartHasZeroShopifyTotal(cart)) {
-    const country = cart.buyerIdentity.countryCode ?? "none";
-    return `Shopify returned quantity ${cart.totalQuantity} and subtotal ${cart.cost.subtotalAmount.amount} ${cart.cost.subtotalAmount.currencyCode}. Buyer country on the cart is ${country}. This is the Storefront amount, not an estimated total.`;
-  }
-
-  return warningText(warnings);
+  message: string | null,
+): CartActionResult {
+  return {
+    ok,
+    cart: cart ? toPublicCart(cart) : null,
+    warnings: toPublicWarnings(warnings),
+    message,
+  };
 }
 
 async function readBack(cartId: string): Promise<Cart | null> {
@@ -84,52 +96,64 @@ export async function addToCart(
   quantity = 1,
 ): Promise<CartActionResult> {
   if (!Number.isInteger(quantity) || quantity < 1) {
-    return {
-      ok: false,
-      cart: null,
-      warnings: [],
-      message: "Choose a quantity of at least 1.",
-    };
+    return publicResult(false, null, [], "Choose a quantity of at least 1.");
   }
 
   if (!isShopifyConfigured()) {
     if (!isReviewPreviewEnabled() || !variantId.startsWith("preview:")) {
-      return {
-        ok: false,
-        cart: null,
-        warnings: [],
-        message: "The live Shopify cart is unavailable in this environment.",
-      };
+      return publicResult(
+        false,
+        null,
+        [],
+        "The live Shopify cart is unavailable in this environment.",
+      );
     }
 
+    const before = variantQuantity(await getPreviewCart(), variantId);
     const cart = await addPreviewCartLine(variantId, quantity);
+    const accepted = variantQuantity(cart, variantId);
+    const expected = before + quantity;
     refresh();
-    return {
-      ok: true,
+
+    if (accepted !== expected) {
+      return publicResult(
+        false,
+        cart,
+        [],
+        `The preview cart accepted quantity ${accepted}, not ${expected}.`,
+      );
+    }
+
+    return publicResult(
+      true,
       cart,
-      warnings: [],
-      message:
-        "Added to the preview cart. The total is estimated from the verified launch prices. Checkout is closed.",
-    };
+      [],
+      "Added to the preview cart. The total is estimated from the verified launch prices. Checkout is closed.",
+    );
   }
 
   const cookieStore = await cookies();
   const existingCartId = cookieStore.get(CART_COOKIE)?.value;
+  let existingCart: Cart | null = null;
   let mutationCart: Cart | null = null;
   let warnings: CartWarning[] = [];
 
   if (existingCartId) {
-    const existingCart = await getCart(existingCartId).catch(() => null);
+    existingCart = await getCart(existingCartId).catch(() => null);
     if (existingCart) {
       if (existingCart.buyerIdentity.countryCode !== "AE") {
         const identified = await updateCartBuyerIdentity(existingCartId);
         warnings = identified.warnings;
+        existingCart = identified.cart;
       }
       const added = await addCartLine(existingCartId, variantId, quantity);
       mutationCart = added.cart;
       warnings = [...warnings, ...added.warnings];
     }
   }
+
+  const before = variantQuantity(existingCart, variantId);
+  const expected = before + quantity;
 
   if (!mutationCart) {
     const created = await createCart(variantId, quantity);
@@ -139,55 +163,101 @@ export async function addToCart(
   }
 
   const cart = (await readBack(mutationCart.id)) ?? mutationCart;
-  const line = cart.lines.find((item) => item.merchandise.id === variantId);
-  const message = readbackMessage(cart, warnings, variantId, 1);
-  const ok = Boolean(line && line.quantity > 0 && !cartHasZeroShopifyTotal(cart));
-
+  const accepted = variantQuantity(cart, variantId);
   refresh();
-  return { ok, cart, warnings, message };
+
+  if (accepted !== expected) {
+    return publicResult(
+      false,
+      cart,
+      warnings,
+      `Shopify accepted quantity ${accepted} for this variant. The cart had ${before}, and ${quantity} were requested, so the expected quantity was ${expected}. The add was not fully accepted.`,
+    );
+  }
+
+  if (cartHasZeroShopifyTotal(cart)) {
+    return publicResult(false, cart, warnings, zeroTotalMessage(cart));
+  }
+
+  return publicResult(true, cart, warnings, warningText(warnings));
 }
 
 export async function setLineQuantity(
   lineId: string,
   quantity: number,
 ): Promise<CartActionResult> {
+  if (!Number.isInteger(quantity)) {
+    return publicResult(false, null, [], "Choose a whole quantity.");
+  }
+
+  const expected = quantity < 1 ? 0 : quantity;
+
   if (!isShopifyConfigured()) {
     if (!isReviewPreviewEnabled()) {
-      return {
-        ok: false,
-        cart: null,
-        warnings: [],
-        message: "The live Shopify cart is unavailable in this environment.",
-      };
+      return publicResult(
+        false,
+        null,
+        [],
+        "The live Shopify cart is unavailable in this environment.",
+      );
     }
 
-    const cart = await updatePreviewCartLine(lineId, quantity);
+    const cart = await updatePreviewCartLine(lineId, expected);
+    const accepted = lineQuantity(cart, lineId);
     refresh();
-    return { ok: true, cart, warnings: [], message: null };
+    if (accepted !== expected) {
+      return publicResult(
+        false,
+        cart,
+        [],
+        `The preview cart kept quantity ${accepted}, not ${expected}.`,
+      );
+    }
+    return publicResult(true, cart, [], null);
   }
 
   const cartId = (await cookies()).get(CART_COOKIE)?.value;
   if (!cartId) {
-    return {
-      ok: false,
-      cart: null,
-      warnings: [],
-      message: "No cart is saved for this visit.",
-    };
+    return publicResult(false, null, [], "No cart is saved for this visit.");
+  }
+
+  const current = await getCart(cartId);
+  const line = findLine(current, lineId);
+  if (!line) {
+    if (expected === 0) {
+      refresh();
+      return publicResult(true, current, [], null);
+    }
+    return publicResult(
+      false,
+      current,
+      [],
+      "That cart line could not be found.",
+    );
   }
 
   const updated =
-    quantity < 1
-      ? await removeCartLine(cartId, lineId)
-      : await updateCartLine(cartId, lineId, quantity);
+    expected === 0
+      ? await removeCartLine(cartId, line.id)
+      : await updateCartLine(cartId, line.id, expected);
   const cart = (await readBack(cartId)) ?? updated.cart;
+  const accepted = lineQuantity(cart, line.id);
   refresh();
-  return {
-    ok: !cartHasZeroShopifyTotal(cart),
-    cart,
-    warnings: updated.warnings,
-    message: readbackMessage(cart, updated.warnings),
-  };
+
+  if (accepted !== expected) {
+    return publicResult(
+      false,
+      cart,
+      updated.warnings,
+      `Shopify kept quantity ${accepted} on this line, not the requested quantity ${expected}.`,
+    );
+  }
+
+  if (cart && cart.lines.length > 0 && cartHasZeroShopifyTotal(cart)) {
+    return publicResult(false, cart, updated.warnings, zeroTotalMessage(cart));
+  }
+
+  return publicResult(true, cart, updated.warnings, warningText(updated.warnings));
 }
 
 export async function removeFromCart(lineId: string): Promise<CartActionResult> {

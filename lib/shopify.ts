@@ -168,6 +168,40 @@ export type Cart = {
   lines: CartLine[];
 };
 
+export type PublicCart = Omit<Cart, "id" | "checkoutUrl">;
+
+export function publicCartLineId(lineId: string): string {
+  return lineId.split("?")[0] ?? lineId;
+}
+
+function publicWarningTarget(target: string | null): string | null {
+  if (!target) return null;
+  if (target.includes("/Cart/") || /[?&]cart=/.test(target)) return null;
+  return publicCartLineId(target);
+}
+
+export function toPublicWarnings(warnings: CartWarning[]): CartWarning[] {
+  return warnings.map((warning) => ({
+    code: warning.code,
+    message: warning.message,
+    target: publicWarningTarget(warning.target),
+  }));
+}
+
+export function toPublicCart(cart: Cart): PublicCart {
+  return {
+    totalQuantity: cart.totalQuantity,
+    buyerIdentity: cart.buyerIdentity,
+    estimated: cart.estimated,
+    warnings: toPublicWarnings(cart.warnings),
+    cost: cart.cost,
+    lines: cart.lines.map((line) => ({
+      ...line,
+      id: publicCartLineId(line.id),
+    })),
+  };
+}
+
 export type CartMutationResult = {
   cart: Cart;
   warnings: CartWarning[];
@@ -312,7 +346,9 @@ function normalizeCart(
   };
 }
 
-export function cartHasZeroShopifyTotal(cart: Cart): boolean {
+export function cartHasZeroShopifyTotal(
+  cart: Pick<PublicCart, "estimated" | "lines" | "totalQuantity" | "cost">,
+): boolean {
   if (cart.estimated || cart.lines.length === 0) return false;
 
   const subtotal = Number(cart.cost.subtotalAmount.amount);

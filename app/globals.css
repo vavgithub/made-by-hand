@@ -382,12 +382,8 @@
     bottom: 36px;
     transform: translateX(-50%);
     width: min(100%, 22rem);
-    padding: 12px 16px;
-    background: rgb(255 255 255 / 0.82);
-  }
-
-  .home-hero:nth-child(2) .home-hero-copy {
-    background: rgb(0 0 0 / 0.28);
+    padding: 0;
+    background: none;
   }
 }
 
