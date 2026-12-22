@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import NoteForm from "@/components/NoteForm";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Write to Made by Hand. A studio address will be published before the shop opens.",
+    "Contact details for Made by Hand will be published when a public desk is ready.",
 };
 
 export default function ContactPage() {
@@ -14,15 +13,11 @@ export default function ContactPage() {
         <p className="script-accent">Write to the house.</p>
         <h1 className="mt-4 text-4xl sm:text-5xl">Contact</h1>
         <p className="mt-6 text-lg leading-relaxed">
-          A postal address, a studio email and opening hours will be published
-          before the shop opens. Until then, there is no public desk to visit
-          and no address to invent.
+          A postal address, a studio email and opening hours are not published
+          yet. There is no form on this page, because a note left here would
+          not be sent.
         </p>
       </header>
-
-      <section className="px-6 pt-6 pb-24">
-        <NoteForm />
-      </section>
     </main>
   );
 }

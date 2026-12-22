@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import ProductPhoto from "@/components/ProductPhoto";
-import { getCollections } from "@/lib/shopify";
+import PreviewNotice from "@/components/PreviewNotice";
+import ShopifyImage from "@/components/ShopifyImage";
+import { getCollections, isPreviewCatalogActive } from "@/lib/shopify";
 
 export const metadata = {
   title: "Collections",
@@ -15,6 +15,7 @@ export default async function CollectionsPage() {
 
   return (
     <main>
+      {isPreviewCatalogActive() ? <PreviewNotice /> : null}
       <PageHeader
         eyebrow="Grouped together."
         title="Collections"
@@ -36,23 +37,21 @@ export default async function CollectionsPage() {
                   className="group block text-navy"
                 >
                   {collection.image ? (
-                    <div className="relative aspect-[3/2] overflow-hidden bg-linen">
-                      <Image
+                    <div className="flex aspect-square items-center justify-center overflow-hidden bg-white">
+                      <ShopifyImage
                         src={collection.image.url}
                         alt={collection.image.altText ?? collection.title}
-                        fill
+                        width={collection.image.width}
+                        height={collection.image.height}
                         sizes="(min-width: 640px) 45vw, 90vw"
-                        loading={index === 0 ? "eager" : "lazy"}
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        priority={index === 0}
+                        className="h-full w-full object-contain"
                       />
                     </div>
                   ) : (
-                    <ProductPhoto
-                      eager={index === 0}
-                      sizes="(min-width: 640px) 45vw, 90vw"
-                      zoom
-                      className="aspect-[3/2]"
-                    />
+                    <div className="flex aspect-square items-center justify-center bg-beige text-sm italic text-black/60">
+                      Photograph coming
+                    </div>
                   )}
 
                   <h2 className="mt-4 text-2xl">

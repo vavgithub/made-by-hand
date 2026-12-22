@@ -1,8 +1,9 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import PreviewNotice from "@/components/PreviewNotice";
 import ProductGrid from "@/components/ProductGrid";
 import SearchForm from "@/components/SearchForm";
-import { searchProducts } from "@/lib/shopify";
+import { isPreviewCatalogActive, searchProducts } from "@/lib/shopify";
 
 export const metadata = {
   title: "Search",
@@ -16,6 +17,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
 
   return (
     <main>
+      {isPreviewCatalogActive() ? <PreviewNotice /> : null}
       <PageHeader
         eyebrow="Looking for a piece?"
         title="Search"

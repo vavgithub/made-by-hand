@@ -5,9 +5,9 @@ export default function ShopLoading() {
   return (
     <main>
       <PageHeader
-        eyebrow="Everything we make"
-        title="The shop"
-        description="Small quantities of each piece. When something sells out it comes back once the next batch has been thrown, dried and fired."
+        eyebrow="The first collection."
+        title="Shop"
+        description="Cushion covers and fabric gift bags. Bedding and table linens are not in the shop yet."
       />
 
       <div className="mx-auto max-w-6xl px-6 py-14">

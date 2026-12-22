@@ -4,7 +4,6 @@ const suggestions = [
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our story" },
   { href: "/craftsmanship", label: "Craftsmanship" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export default function NotFound() {

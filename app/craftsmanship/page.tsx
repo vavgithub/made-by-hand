@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ProductPhoto from "@/components/ProductPhoto";
 import QuietLink from "@/components/QuietLink";
+import ShopifyImage from "@/components/ShopifyImage";
 
 export const metadata: Metadata = {
   title: "Craftsmanship",
@@ -41,7 +41,16 @@ export default function CraftsmanshipPage() {
       </header>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2">
-        <ProductPhoto sizes="(min-width: 1024px) 45vw, 90vw" />
+        <div className="flex aspect-square items-center justify-center bg-white">
+          <ShopifyImage
+            src="https://cdn.shopify.com/s/files/1/0853/5005/6192/files/mbh-rollout-a2.webp?v=1797962794"
+            alt="Close view of the embroidered dachshund on the cushion cover"
+            width={2560}
+            height={2560}
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="h-full w-full object-contain"
+          />
+        </div>
         <ul className="flex flex-col gap-10">
           {practices.map((practice) => (
             <li key={practice.title}>
@@ -52,7 +61,7 @@ export default function CraftsmanshipPage() {
         </ul>
       </section>
 
-      <section className="on-burgundy bg-burgundy px-6 py-24 text-center text-ivory">
+      <section className="bg-white px-6 py-24 text-center text-black">
         <p className="script-accent">Hotel-soft, in time.</p>
         <h2 className="mx-auto mt-4 max-w-3xl text-3xl sm:text-4xl">
           Bedding is an ambition, not a product
@@ -62,7 +71,7 @@ export default function CraftsmanshipPage() {
           indulgent softness. Those pieces are not in the shop. When they
           arrive, their cloth will be described plainly.
         </p>
-        <QuietLink href="/shop" light className="mt-8 inline-block text-lg">
+        <QuietLink href="/shop" className="mt-8 inline-block text-lg">
           Shop what is here
         </QuietLink>
       </section>

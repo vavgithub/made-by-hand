@@ -1,3 +1,11 @@
+import {
+  getPreviewCollectionByHandle,
+  getPreviewProductByHandle,
+  getPreviewProducts,
+  PREVIEW_COLLECTIONS,
+  searchPreviewProducts,
+} from "@/lib/preview-catalog";
+
 const domain = process.env.SHOPIFY_STORE_DOMAIN;
 const storefrontAccessToken = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 
@@ -5,6 +13,15 @@ const API_VERSION = "2026-04";
 
 export function isShopifyConfigured(): boolean {
   return Boolean(domain && storefrontAccessToken);
+}
+
+export const LAUNCH_COLLECTION_HANDLES = [
+  "cushion-covers",
+  "gift-bags",
+] as const;
+
+export function isLaunchCollectionHandle(handle: string): boolean {
+  return (LAUNCH_COLLECTION_HANDLES as readonly string[]).includes(handle);
 }
 
 type ShopifyFetchOptions = {
@@ -214,6 +231,18 @@ function normalizeCart(cart: RawCart | null): Cart | null {
   return { ...cart, lines: cart.lines.nodes };
 }
 
+export function isReviewPreviewEnabled(): boolean {
+  return (
+    !isShopifyConfigured() &&
+    process.env.NODE_ENV !== "production" &&
+    process.env.REVIEW_PREVIEW_CATALOG !== "0"
+  );
+}
+
+export function isPreviewCatalogActive(): boolean {
+  return isReviewPreviewEnabled();
+}
+
 export async function getProducts({
   first = 24,
   sortKey = "CREATED_AT",
@@ -223,7 +252,11 @@ export async function getProducts({
   sortKey?: ProductSortKey;
   reverse?: boolean;
 } = {}): Promise<ProductListItem[]> {
-  if (!isShopifyConfigured()) return [];
+  if (!isShopifyConfigured()) {
+    return isReviewPreviewEnabled()
+      ? getPreviewProducts({ first, sortKey, reverse })
+      : [];
+  }
 
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
@@ -246,7 +279,9 @@ export async function searchProducts(
   query: string,
   first = 24,
 ): Promise<ProductListItem[]> {
-  if (!isShopifyConfigured()) return [];
+  if (!isShopifyConfigured()) {
+    return isReviewPreviewEnabled() ? searchPreviewProducts(query, first) : [];
+  }
 
   const data = await shopifyFetch<{ products: { nodes: ProductListItem[] } }>({
     query: `
@@ -266,7 +301,13 @@ export async function searchProducts(
 }
 
 export async function getCollections(first = 20): Promise<Collection[]> {
-  if (!isShopifyConfigured()) return [];
+  if (!isShopifyConfigured()) {
+    return isReviewPreviewEnabled()
+      ? PREVIEW_COLLECTIONS.filter((collection) =>
+          isLaunchCollectionHandle(collection.handle),
+        )
+      : [];
+  }
 
   const data = await shopifyFetch<{ collections: { nodes: Collection[] } }>({
     query: `
@@ -290,14 +331,22 @@ export async function getCollections(first = 20): Promise<Collection[]> {
     variables: { first },
   });
 
-  return data.collections.nodes;
+  return data.collections.nodes.filter((collection) =>
+    isLaunchCollectionHandle(collection.handle),
+  );
 }
 
 export async function getCollectionByHandle(
   handle: string,
   first = 24,
 ): Promise<CollectionWithProducts | null> {
-  if (!isShopifyConfigured()) return null;
+  if (!isLaunchCollectionHandle(handle)) return null;
+
+  if (!isShopifyConfigured()) {
+    return isReviewPreviewEnabled()
+      ? getPreviewCollectionByHandle(handle, first)
+      : null;
+  }
 
   const data = await shopifyFetch<{
     collection:
@@ -338,7 +387,9 @@ export async function getCollectionByHandle(
 }
 
 export async function getProductByHandle(handle: string): Promise<Product | null> {
-  if (!isShopifyConfigured()) return null;
+  if (!isShopifyConfigured()) {
+    return isReviewPreviewEnabled() ? getPreviewProductByHandle(handle) : null;
+  }
 
   const data = await shopifyFetch<{
     product:
@@ -416,6 +467,10 @@ export async function createCart(
   merchandiseId: string,
   quantity: number,
 ): Promise<Cart> {
+  if (!isShopifyConfigured() || merchandiseId.startsWith("preview:")) {
+    throw new Error("Purchase is unavailable in this review preview.");
+  }
+
   const data = await shopifyFetch<{
     cartCreate: { cart: RawCart | null; userErrors: Array<{ message: string }> };
   }>({

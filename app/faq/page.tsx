@@ -3,33 +3,21 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Frequently asked questions",
   description:
-    "What Made by Hand is making now, and what is still being decided.",
+    "What Made by Hand is making for the first collection.",
 };
 
 const questions = [
   {
-    q: "What can I buy now?",
-    a: "The launch is decorative cushion covers and fabric gift bags. They will appear in the shop as each piece is ready.",
+    q: "What is in the first collection?",
+    a: "The first collection is decorative cushion covers and fabric gift bags.",
   },
   {
     q: "Are there sheets, quilts or table linens?",
-    a: "Not yet. Those categories are being considered. They are not for sale.",
+    a: "Not yet. Those categories are not for sale.",
   },
   {
     q: "Where are the cloth and size details?",
-    a: "They will be published on the product itself. Thread count and fibre are not stated until they are confirmed.",
-  },
-  {
-    q: "Do you ship, and can I return a piece?",
-    a: "Shipping and returns are still being written. Both will be published before the shop opens.",
-  },
-  {
-    q: "Is there a studio to visit?",
-    a: "Not at the moment. An address, if there is to be one, will be shared on the contact page.",
-  },
-  {
-    q: "How do I hear about new pieces?",
-    a: "The mailing list opens with the collection. The form on the homepage is not storing addresses yet.",
+    a: "Cloth and size are listed on each product page.",
   },
 ];
 
