@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import ProductPhoto from "@/components/ProductPhoto";
+import ShopifyImage from "@/components/ShopifyImage";
 import CartLineControls from "@/components/CartLineControls";
 import { getCurrentCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/shopify";
@@ -46,15 +46,16 @@ export default async function CartPage() {
                 className="relative h-32 w-26 shrink-0 overflow-hidden bg-linen"
               >
                 {line.merchandise.image ? (
-                  <Image
+                  <ShopifyImage
                     src={line.merchandise.image.url}
                     alt={
                       line.merchandise.image.altText ??
                       line.merchandise.product.title
                     }
-                    fill
+                    width={line.merchandise.image.width}
+                    height={line.merchandise.image.height}
                     sizes="104px"
-                    className="object-cover"
+                    className="h-full w-full object-contain"
                   />
                 ) : (
                   <ProductPhoto className="h-full w-full" sizes="104px" />
@@ -98,17 +99,9 @@ export default async function CartPage() {
             </span>
           </div>
 
-          <p className="mt-6 text-base leading-relaxed">
-            Shipping and taxes are shown by checkout. Delivery timing is still
-            being confirmed and is not promised here.
+          <p className="mt-8 border border-black px-8 py-3.5 text-center text-sm tracking-wide">
+            Checkout is closed.
           </p>
-
-          <a
-            href={cart.checkoutUrl}
-            className="mt-8 block bg-navy px-8 py-3.5 text-center text-sm tracking-wide text-ivory"
-          >
-            Continue to checkout
-          </a>
 
           <Link
             href="/shop"

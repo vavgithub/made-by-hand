@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
+import PreviewNotice from "@/components/PreviewNotice";
 import ProductGrid from "@/components/ProductGrid";
-import ProductPhoto from "@/components/ProductPhoto";
 import QuietLink from "@/components/QuietLink";
 import { getLaunchProducts, type LaunchCategory } from "@/lib/categories";
+import { isPreviewCatalogActive } from "@/lib/shopify";
 
 const copy = {
   cushions: {
     title: "Cushion covers",
     eyebrow: "For the places you sit.",
     description:
-      "Decorative cushion covers are part of the first collection. Cloth, embroidery and colour will be named on each piece.",
+      "Decorative cushion covers are part of the first collection. Cloth, embroidery and size are listed on each piece.",
   },
   bags: {
     title: "Gift bags",
     eyebrow: "Cloth, instead of paper.",
     description:
-      "Fabric gift bags for presents that deserve better than a crumpled sheet. Each bag will carry its own cloth and size once it is confirmed.",
+      "Fabric gift bags for presents that deserve better than a crumpled sheet. Cloth and size are listed on each piece.",
   },
 } as const;
 
@@ -36,17 +37,12 @@ export default async function LaunchCategoryPage({
 
   return (
     <main>
+      {isPreviewCatalogActive() ? <PreviewNotice /> : null}
       <header className="mx-auto max-w-2xl px-6 pt-16 pb-8 text-center sm:pt-20">
         <p className="script-accent">{text.eyebrow}</p>
         <h1 className="mt-4 text-4xl sm:text-5xl">{text.title}</h1>
         <p className="mt-6 text-lg leading-relaxed">{text.description}</p>
       </header>
-
-      {category === "cushions" && (
-        <div className="mx-auto max-w-3xl px-6 pb-4">
-          <ProductPhoto eager sizes="(min-width: 768px) 48rem, 92vw" />
-        </div>
-      )}
 
       <div className="mx-auto max-w-6xl px-6 pb-24">
         <ProductGrid

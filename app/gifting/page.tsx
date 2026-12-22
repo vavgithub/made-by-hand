@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ColorPlate from "@/components/ColorPlate";
 import QuietLink from "@/components/QuietLink";
+import ShopifyImage from "@/components/ShopifyImage";
 
 export const metadata: Metadata = {
   title: "Gifting",
@@ -22,10 +22,16 @@ export default function GiftingPage() {
       </header>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-2">
-        <ColorPlate
-          tone="burgundy"
-          label="A burgundy plate for gift presentation"
-        />
+        <div className="flex aspect-square items-center justify-center bg-white">
+          <ShopifyImage
+            src="https://cdn.shopify.com/s/files/1/0853/5005/6192/files/mbh-rollout-g1.webp?v=1797962794"
+            alt="Two embroidered gift bags on a wooden table, one with a butterfly and one with lavender"
+            width={3200}
+            height={2133}
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="h-auto w-full object-contain"
+          />
+        </div>
         <div className="text-center lg:text-left">
           <h2 className="text-3xl sm:text-4xl">The presentation</h2>
           <p className="mt-6 text-lg leading-relaxed">

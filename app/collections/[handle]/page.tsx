@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import PreviewNotice from "@/components/PreviewNotice";
 import ProductGrid from "@/components/ProductGrid";
-import { getCollectionByHandle } from "@/lib/shopify";
+import { getCollectionByHandle, isPreviewCatalogActive } from "@/lib/shopify";
 
 export async function generateMetadata(
   props: PageProps<"/collections/[handle]">,
@@ -10,7 +11,7 @@ export async function generateMetadata(
   const { handle } = await props.params;
   const collection = await getCollectionByHandle(handle);
 
-  if (!collection) return { title: "Collection not found" };
+  if (!collection) notFound();
 
   return {
     title: collection.title,
@@ -30,6 +31,9 @@ export default async function CollectionPage(
 
   return (
     <main>
+      {isPreviewCatalogActive() || collection.id.startsWith("preview:") ? (
+        <PreviewNotice />
+      ) : null}
       <PageHeader
         eyebrow="Collection"
         title={collection.title}
@@ -53,7 +57,7 @@ export default async function CollectionPage(
         <div className="mt-14">
           <ProductGrid
             products={collection.products}
-            emptyMessage="This collection is empty for now. Add products to it in your Shopify admin."
+            emptyMessage="This collection is empty for now."
           />
         </div>
       </div>

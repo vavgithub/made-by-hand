@@ -9,6 +9,9 @@ export default function ProductPurchase({
 }: {
   variants: ProductVariant[];
 }) {
+  const previewOnly =
+    variants.length === 0 ||
+    variants.every((variant) => variant.id.startsWith("preview:"));
   const [selectedId, setSelectedId] = useState(
     variants.find((variant) => variant.availableForSale)?.id ?? variants[0]?.id,
   );
@@ -107,14 +110,16 @@ export default function ProductPurchase({
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={isPending || !selected?.availableForSale}
-          className="flex-1 bg-ink px-8 py-3.5 text-sm tracking-wide text-cream transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:bg-sand disabled:text-ink-soft"
+          disabled={previewOnly || isPending || !selected?.availableForSale}
+          className="flex-1 border border-black bg-white px-8 py-3.5 text-sm tracking-wide text-black uppercase transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:border-sand disabled:text-ink-soft"
         >
-          {!selected?.availableForSale
-            ? "Sold out"
-            : isPending
-              ? "Adding…"
-              : "Add to cart"}
+          {previewOnly
+            ? "Preview only"
+            : !selected?.availableForSale
+              ? "Sold out"
+              : isPending
+                ? "Adding…"
+                : "Add to cart"}
         </button>
       </div>
 

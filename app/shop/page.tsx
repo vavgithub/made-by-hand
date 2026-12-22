@@ -1,8 +1,9 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import PreviewNotice from "@/components/PreviewNotice";
 import ProductGrid from "@/components/ProductGrid";
 import SortSelect from "@/components/SortSelect";
-import { getProducts } from "@/lib/shopify";
+import { getProducts, isPreviewCatalogActive } from "@/lib/shopify";
 import { parseSort, sortToQuery } from "@/lib/sort";
 
 export const metadata = {
@@ -26,6 +27,7 @@ export default async function ShopPage(props: PageProps<"/shop">) {
 
   return (
     <main>
+      {isPreviewCatalogActive() ? <PreviewNotice /> : null}
       <PageHeader
         eyebrow="The first collection."
         title="Shop"

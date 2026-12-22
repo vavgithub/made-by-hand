@@ -1,29 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import PreviewNotice from "@/components/PreviewNotice";
 import ProductCard from "@/components/ProductCard";
 import ProductPhoto from "@/components/ProductPhoto";
 import ProductPurchase from "@/components/ProductPurchase";
-import { getProductByHandle, getProducts } from "@/lib/shopify";
-
-const craftNotes = [
-  {
-    title: "Material",
-    body: "Named on this piece once the cloth is confirmed. It is not guessed here.",
-  },
-  {
-    title: "Dimensions",
-    body: "Published with the piece. Sizes are not estimated in advance.",
-  },
-  {
-    title: "Care",
-    body: "Wash and keeping instructions travel with the piece, because embroidery and weave differ.",
-  },
-  {
-    title: "Shipping and returns",
-    body: "Both will be confirmed before the shop opens. See the notes in the footer.",
-  },
-];
+import ShopifyImage from "@/components/ShopifyImage";
+import {
+  getProductByHandle,
+  getProducts,
+  isPreviewCatalogActive,
+} from "@/lib/shopify";
 
 export async function generateMetadata(
   props: PageProps<"/products/[handle]">,
@@ -31,7 +17,7 @@ export async function generateMetadata(
   const { handle } = await props.params;
   const product = await getProductByHandle(handle);
 
-  if (!product) return { title: "Product not found" };
+  if (!product) notFound();
 
   return {
     title: product.title,
@@ -56,6 +42,9 @@ export default async function ProductPage(
 
   return (
     <main>
+      {isPreviewCatalogActive() || product.id.startsWith("preview:") ? (
+        <PreviewNotice />
+      ) : null}
       <div className="mx-auto max-w-6xl px-6 pt-8">
         <nav className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-ink-soft">
           <Link href="/shop" className="text-burgundy">
@@ -78,18 +67,16 @@ export default async function ProductPage(
             product.images.map((image, index) => (
               <div
                 key={image.url}
-                className={`relative overflow-hidden bg-linen ${
-                  index === 0 ? "aspect-[4/5]" : "aspect-square"
-                }`}
+                className="flex items-center justify-center overflow-hidden bg-white"
               >
-                <Image
+                <ShopifyImage
                   src={image.url}
                   alt={image.altText ?? product.title}
-                  fill
-                  sizes="(min-width: 1024px) 55vw, 92vw"
-                  className="object-cover"
-                  preload={index === 0}
-                  loading={index === 0 ? "eager" : "lazy"}
+                  width={image.width}
+                  height={image.height}
+                  priority={index === 0}
+                  nativeOriginal
+                  className="h-auto w-full object-contain"
                 />
               </div>
             ))
@@ -104,33 +91,16 @@ export default async function ProductPage(
             <ProductPurchase variants={product.variants} />
           </div>
 
-          {product.descriptionHtml && (
+          {product.descriptionHtml ? (
             <div
               className="prose-craft mt-10 border-t rule-soft pt-8"
               dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
             />
-          )}
-
-          <dl className="mt-10 flex flex-col gap-6 border-t rule-soft pt-8">
-            {craftNotes.map((note) => (
-              <div key={note.title}>
-                <dt className="text-xs uppercase tracking-[0.2em] text-ink-soft">
-                  {note.title}
-                </dt>
-                <dd className="mt-2 text-sm leading-relaxed text-ink-soft">
-                  {note.body}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-10 bg-beige px-7 py-6 text-center">
-            <p className="script-accent">Included</p>
-            <p className="mt-2 text-base leading-relaxed">
-              The piece as it is described above. Packaging details are still
-              being composed and are not listed as a finished set.
+          ) : product.description ? (
+            <p className="mt-10 border-t rule-soft pt-8 text-lg leading-relaxed">
+              {product.description}
             </p>
-          </div>
+          ) : null}
         </div>
       </div>
 
