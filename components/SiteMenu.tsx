@@ -17,7 +17,15 @@ const links = [
   { href: "/cart", label: "Cart" },
 ];
 
-export default function SiteMenu({ count }: { count: number }) {
+export default function SiteMenu({
+  count,
+  onSearch,
+  onCart,
+}: {
+  count: number;
+  onSearch: () => void;
+  onCart: () => void;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -93,13 +101,31 @@ export default function SiteMenu({ count }: { count: number }) {
                         pathname.startsWith(`${link.href}/`));
                 const shopActive = link.href === "/shop" && pathname === "/shop";
 
+                if (link.href === "/search" || link.href === "/cart") {
+                  return (
+                    <button
+                      key={link.href}
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        if (link.href === "/search") onSearch();
+                        else onCart();
+                      }}
+                      className="min-h-11 text-left text-2xl leading-tight text-black hover:italic"
+                    >
+                      {link.label}
+                      {link.href === "/cart" && count > 0 ? ` (${count})` : ""}
+                    </button>
+                  );
+                }
+
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
                     aria-current={active || shopActive ? "page" : undefined}
-                    className={`text-2xl leading-tight text-black ${
+                    className={`flex min-h-11 items-center text-2xl leading-tight text-black ${
                       link.nested ? "pl-6 text-xl italic" : ""
                     } ${active || shopActive ? "italic" : "hover:italic"}`}
                   >

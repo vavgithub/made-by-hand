@@ -12,8 +12,8 @@ export default function BrandLogo({
   return (
     <Link
       href="/"
-      aria-label="Made by Hand — home"
-      className={`inline-flex shrink-0 ${className}`}
+      aria-label="Made by Hand home"
+      className={`inline-flex min-h-11 min-w-11 shrink-0 items-center ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

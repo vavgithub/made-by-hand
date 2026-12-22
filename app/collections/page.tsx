@@ -62,7 +62,7 @@ export default async function CollectionsPage() {
                       {collection.description}
                     </p>
                   )}
-                  <p className="mt-3 text-xs uppercase tracking-[0.18em] text-burgundy">
+                  <p className="mt-3 text-sm uppercase tracking-[0.18em] text-racing">
                     View collection
                   </p>
                 </Link>

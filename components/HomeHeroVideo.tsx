@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const VIDEO_SRC =
-  "https://cdn.shopify.com/videos/c/o/v/94f30af3351345cbbc377167baf5376d.mp4";
+  "https://cdn.shopify.com/videos/c/o/v/c4cb928ec1314e688c626863f97b2ebd.mp4";
 const POSTER_SRC =
-  "https://cdn.shopify.com/s/files/1/0853/5005/6192/files/preview_images/94f30af3351345cbbc377167baf5376d.thumbnail.0000000000.jpg?v=1797964820";
+  "https://cdn.shopify.com/s/files/1/0853/5005/6192/files/preview_images/c4cb928ec1314e688c626863f97b2ebd.thumbnail.0000000000.jpg?v=1797965945";
 
 function prefersStillPlayback() {
   if (typeof window === "undefined") return false;

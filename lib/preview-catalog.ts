@@ -101,7 +101,7 @@ function previewProduct({
 export const PREVIEW_PRODUCTS: Product[] = [
   previewProduct({
     handle: "dachshund-cushion-cover",
-    title: "Hotdog Hotdog — Dachshund Cushion Cover",
+    title: "Hotdog Hotdog: Dachshund Cushion Cover",
     amount: "159.00",
     productType: "Cushion cover",
     tags: ["cushion", "cushion-covers"],
@@ -113,7 +113,7 @@ export const PREVIEW_PRODUCTS: Product[] = [
   }),
   previewProduct({
     handle: "bunny-cushion-cover",
-    title: "Bunny & Berries — Cushion Cover",
+    title: "Bunny & Berries: Cushion Cover",
     amount: "159.00",
     productType: "Cushion cover",
     tags: ["cushion", "cushion-covers"],
@@ -125,7 +125,7 @@ export const PREVIEW_PRODUCTS: Product[] = [
   }),
   previewProduct({
     handle: "lavender-gift-bag",
-    title: "Lavender — Hand-Embroidered Gift Bag",
+    title: "Lavender: Hand-Embroidered Gift Bag",
     amount: "79.00",
     productType: "Gift bag",
     tags: ["gift bag", "gift-bags"],
@@ -137,7 +137,7 @@ export const PREVIEW_PRODUCTS: Product[] = [
   }),
   previewProduct({
     handle: "butterfly-gift-bag",
-    title: "Butterfly — Hand-Embroidered Gift Bag",
+    title: "Butterfly: Hand-Embroidered Gift Bag",
     amount: "79.00",
     productType: "Gift bag",
     tags: ["gift bag", "gift-bags"],
